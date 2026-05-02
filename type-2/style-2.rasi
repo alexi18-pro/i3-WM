@@ -1,0 +1,190 @@
+/**
+ *
+ * Author : Aditya Shakya (adi1090x)
+ * Github : @adi1090x
+ * 
+ * Rofi Theme File
+ * Rofi Version: 1.7.3
+ **/
+
+/*****----- Configuration -----*****/
+configuration {
+    show-icons:                 false;
+}
+
+
+/*****----- Global Properties -----*****/
+* {
+    /* Valores fijos de prueba para romper el bucle */
+    bg-custom:       #1B1B27;
+    bg-alt-custom:   #282a36;
+    fg-custom:       #f8f8f2;
+    sel-custom:      #bd93f9;
+    act-custom:      #50fa7b;
+    urg-custom:      #ff5555;
+
+    /* Mapeo para que Rofi no llore por las variables estándar */
+    background:      @bg-custom;
+    background-alt:  @bg-custom;
+    foreground:      @fg-custom;
+    selected:        @sel-custom;
+    active:          @act-custom;
+    urgent:          @urg-custom;
+}
+
+/* 3. Importamos las fuentes */
+@import "shared/fonts.rasi"
+
+/*
+USE_BUTTONS=YES
+*/
+
+/*****----- Main Window -----*****/
+window {
+    /* properties for window widget */
+    transparency:                "real";
+    location:                    center;
+    anchor:                      center;
+    fullscreen:                  false;
+    width:                       800px;
+    x-offset:                    0px;
+    y-offset:                    0px;
+
+    /* properties for all widgets */
+    enabled:                     true;
+    margin:                      0px;
+    padding:                     0px;
+    border:                      2px solid;
+    border-radius:               20px;
+    border-color:                @sel-custom;
+    cursor:                      "default";
+    background-color:            @bg-custom;
+}
+
+/*****----- Main Box -----*****/
+mainbox {
+    enabled:                     true;
+    spacing:                     15px;
+    margin:                      0px;
+    padding:                     30px;
+    border:                      0px solid;
+    border-radius:               0px;
+    border-color:                @sel-custom;
+    background-color:            transparent;
+    children:                    [ "inputbar", "listview" ];
+}
+
+/*****----- Inputbar -----*****/
+inputbar {
+    enabled:                     true;
+    spacing:                     15px;
+    margin:                      0px;
+    padding:                     0px;
+    border:                      0px;
+    border-radius:               0px;
+    border-color:                @sel-custom;
+    background-color:            transparent;
+    text-color:                  @fg-custom;
+    children:                    [ "textbox-prompt-colon", "prompt"];
+}
+
+dummy {
+    background-color:            transparent;
+}
+
+textbox-prompt-colon {
+    enabled:                     true;
+    expand:                      false;
+    str:                         "";
+    padding:                     12px 16px;
+    border-radius:               100%;
+    background-color:            @urg-custom;
+    text-color:                  @bg-custom;
+}
+prompt {
+    enabled:                     true;
+    padding:                     12px;
+    border-radius:               100%;
+    background-color:            @act-custom;
+    text-color:                  @bg-custom;
+}
+
+/*****----- Message -----*****/
+message {
+    enabled:                     true;
+    margin:                      0px;
+    padding:                     12px;
+    border:                      0px solid;
+    border-radius:               100%;
+    border-color:                @sel-custom;
+    background-color:            @bg-alt-custom;
+    text-color:                  @fg-custom;
+}
+textbox {
+    background-color:            inherit;
+    text-color:                  inherit;
+    vertical-align:              0.5;
+    horizontal-align:            0.5;
+    placeholder-color:           @fg-custom;
+    blink:                       true;
+    markup:                      true;
+}
+error-message {
+    padding:                     12px;
+    border:                      0px solid;
+    border-radius:               0px;
+    border-color:                @sel-custom;
+    background-color:            @bg-custom;
+    text-color:                  @fg-custom;
+}
+
+/*****----- Listview -----*****/
+listview {
+    enabled:                     true;
+    columns:                     5;
+    lines:                       1;
+    cycle:                       true;
+    dynamic:                     true;
+    scrollbar:                   false;
+    layout:                      vertical;
+    reverse:                     false;
+    fixed-height:                true;
+    fixed-columns:               true;
+    
+    spacing:                     15px;
+    margin:                      0px;
+    padding:                     0px;
+    border:                      0px solid;
+    border-radius:               0px;
+    border-color:                @sel-custom;
+    background-color:            transparent;
+    text-color:                  @fg-custom;
+    cursor:                      "default";
+}
+
+/*****----- Elements -----*****/
+element {
+    enabled:                     true;
+    spacing:                     0px;
+    margin:                      0px;
+    padding:                     40px 10px;
+    border:                      0px solid;
+    border-radius:               100%;
+    border-color:                @sel-custom;
+    background-color:            transparent;
+    text-color:                  @fg-custom;
+    cursor:                      pointer;
+}
+element-text {
+    font:                        "feather bold 32";
+    background-color:            transparent;
+    text-color:                  inherit;
+    cursor:                      inherit;
+    vertical-align:              0.5;
+    horizontal-align:            0.5;
+}
+
+element selected.normal {
+    background-color: @sel-custom;
+    text-color:       @bg-custom;
+}
