@@ -1,0 +1,168 @@
+/* Importar los colores generados por Pywal */
+@import "../../.cache/wal/colors-waybar.css";
+
+* {
+    border: none;
+    font-family: "JetBrainsMono Nerd Font", Roboto, Helvetica, Arial, sans-serif;
+    font-size: 13px;
+}
+
+window#waybar {
+    /* El 'none' y '0' aseguran que el tema GTK no dibuje nada */
+    background-color: rgba(0, 0, 0, 0);
+    background: none;
+    border: none;
+    box-shadow: none;
+}
+
+/* A veces el contenedor interno 'main' tiene el color del tema */
+#waybar > box {
+    background-color: transparent;
+    background: none;
+}
+
+#workspaces,
+#clock,
+#network,
+#pulseaudio,
+#battery,
+#backlight,
+#custom-power {
+    background: rgba(0,0,0,0);
+    box-shadow: none;
+    border: 1px solid @color1;
+    border-radius: 20px;
+    margin: 4px;
+    padding: 0 12px;
+    
+    /* Transición suave para los hovers */
+    transition: all 0.3s cubic-bezier(.55, .055, .675, .19);
+}
+
+/* Efecto Hover para todos los módulos */
+#clock:hover,
+#network:hover,
+#pulseaudio:hover,
+#battery:hover,
+#backlight:hover,
+#custom-power:hover {
+    background: rgba(255, 255, 255, 0.1);
+    border-color: @color2; /* Cambia el borde al color de énfasis al pasar el mouse */
+}
+
+/* Efecto al hacer Clic (on-click) */
+#clock:active,
+#network:active,
+#pulseaudio:active,
+#battery:active,
+#backlight:active,
+#custom-power:active {
+    animation: module-click 0.2s ease-out;
+}
+
+
+/* Estilo específico para los Workspaces */
+#workspaces {
+    padding: 0 5px;
+}
+
+#workspaces button {
+    padding: 0 8px;
+    background: transparent;
+    color: @foreground;
+    border-radius: 15px; /* Botones internos también redondeados */
+    margin: 3px 0;
+}
+
+#workspaces button.active {
+    color: @background;
+    background: @color2; /* Fondo sólido para el workspace activo */
+}
+
+#workspaces button.focused {
+    color: @background;
+    background: @color2;
+}
+
+#workspaces button:hover {
+    background: rgba(255, 255, 255, 0.1);
+}
+
+/* Colores de texto para cada módulo usando tus variables de Pywal */
+#clock {
+    color: @color5;
+    font-weight: bold;
+}
+
+#pulseaudio {
+    color: @color4;
+}
+
+#battery {
+    color: @color2;
+}
+
+#backlight {
+    color: @color3;
+}
+
+#custom-power {
+    color: @color1; /* Usamos un color de tu paleta */
+    border-color: @color1; 
+    /* El background ya es transparente por la regla general que definiste arriba */
+    font-weight: bold;
+}
+
+#custom-power:hover {
+    background: @color1; /* Invierte los colores al pasar el mouse */
+    color: @background;  /* El texto toma el color de fondo para contrastar */
+    border-color: @color1;
+}
+
+#battery.charging {
+    color: #eed49f; /* Un tono amarillo/naranja para carga */
+}
+
+#battery.warning {
+    color: #ee99a0; /* Pila baja */
+}
+
+#battery.critical:not(.charging) {
+    background-color: #ed8796;
+    color: #24273a;
+    animation-name: blink;
+    animation-duration: 0.5s;
+    animation-direction: alternate;
+    animation-iteration-count: infinite;
+}
+
+#network {
+    color: @color2; /* Prueba con @color2 o @foreground */
+    font-weight: bold;
+}
+
+#network.disconnected {
+    color: #ff5555; /* Rojo si no hay internet */
+}
+
+@keyframes blink {
+    to {
+        background-color: @color1;
+        color: @foreground;
+    }
+}
+
+
+@keyframes module-click {
+    from {
+        padding: 0 12px;
+    }
+    50% {
+        /* Simulamos el efecto de escala reduciendo el padding */
+        padding: 0 10px;
+        background: rgba(255, 255, 255, 0.2);
+    }
+    to {
+        padding: 0 12px;
+    }
+}

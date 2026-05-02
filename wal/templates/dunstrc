@@ -1,0 +1,38 @@
+[global]
+    monitor = 0
+    follow = mouse
+    width = 300
+    height = (0,300)
+    origin = top-right
+    offset = (20, 50)
+    scale = 0
+    notification_limit = 20
+
+    # Estilo
+    font = JetBrainsMono Nerd Font 10
+    corner_radius = 12
+    frame_width = 2
+    padding = 15
+    horizontal_padding = 15
+
+    # Colores dinámicos
+    background = "{background}"
+    foreground = "{foreground}"
+    frame_color = "{color2}"
+    separator_color = frame
+
+[urgency_low]
+    background = "{background}"
+    foreground = "{foreground}"
+    timeout = 10
+
+[urgency_normal]
+    background = "{background}"
+    foreground = "{foreground}"
+    timeout = 10
+
+[urgency_critical]
+    background = "{color1}"
+    foreground = "{foreground}"
+    frame_color = "{color1}"
+    timeout = 0

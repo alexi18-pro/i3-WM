@@ -1,0 +1,88 @@
+{
+    "layer": "top",
+    "position": "top",
+    "height": 40,
+    "spacing": 4,
+    "modules-left": ["custom/power","hyprland/workspaces"],
+    "modules-center": ["clock"],
+    "modules-right": ["network","backlight","pulseaudio", "battery"],
+
+    "network": {
+        "format-wifi": "  {essid}",
+        "format-ethernet": "󰈀  {ipaddr}/{cidr}",
+        "format-linked": "{ifname} (No IP) 󰈀",
+        "format-disconnected": "󰖪  Disconnected",
+        "tooltip-format": "{ifname} via {gwaddr} 󰊗",
+        "tooltip-format-wifi": "Signal: {signalStrength}% | Speed: {bandwidthDownBits}",
+        "on-click": "nm-connection-editor" // Abre la configuración de red si lo tienes instalado
+    },
+
+"backlight": {
+    "device": "intel_backlight", // O "amd_backlight" dependiendo de tu procesador
+    "format": "{icon} {percent}%",
+    "format-icons": ["", "", "", "", "", "", "", "", ""]
+},
+
+    "hyprland/workspaces": {
+        "format": "{icon}",
+        "on-click": "activate",
+        "persistent-workspaces": {
+            "*": 5
+        },
+        "format-icons": {
+            "1": "1",
+            "2": "2",
+            "3": "3",
+            "4": "4",
+            "5": "5"
+        }
+    },
+
+"custom/power": {
+    "format": "⏻",
+    "on-click": "bash /home/ale/.config/rofi/powermenu/type-2/powermenu.sh",
+    "tooltip": false
+
+},
+
+	"clock": {
+    "timezone": "America/Caracas",
+    "format": " {:%I:%M %p   %d/%m/%Y}",
+    "format-alt": " {:%I:%M %p}",
+    "tooltip-format": "<big>{:%Y %B}</big>\n<tt><small>{calendar}</small></tt>"
+},
+
+    "pulseaudio": {
+        "format": "{icon} {volume}%",
+        "format-muted": "󰝟 Mute",
+	"format-icons": {
+  	  "headphone": "",
+  	  "hands-free": "",
+   	 "headset": "",
+  	  "phone": "",
+   	 "portable": "",
+ 	   "car": "",
+  	  "default": ["", "", ""]
+	},
+	"on-click": "pavucontrol",
+	"on-scroll-up": "wpctl set-volume -l 1.0 @DEFAULT_AUDIO_SINK@ 5%+",
+	"on-scroll-down": "wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%-"
+    },
+
+
+"battery": {
+    "states": {
+        "good": 80,
+        "warning": 30,
+        "critical": 15
+    },
+    "format": "{icon} {capacity}%",
+    "format-charging": "󱐋 {icon} {capacity}%",
+    "format-plugged": " {capacity}%",
+    "on-click": "~/.config/rofi/powermenu/type-2/power_battery.sh",
+    "format-icons": {
+        "default": ["󰂎", "󰁺", "󰁻", "󰁼", "󰁽", "󰁾", "󰁿", "󰂀", "󰂁", "󰂂", "󰁹"]
+    }
+},
+
+}
