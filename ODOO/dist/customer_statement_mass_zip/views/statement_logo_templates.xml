@@ -1,0 +1,169 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="activity_statement_document_logo" inherit_id="partner_statement.activity_statement_document" priority="90">
+        <xpath expr="//t[@t-call='web.external_layout']" position="replace">
+            <t t-call="web.basic_layout">
+                <t t-set="o" t-value="o.with_context({'lang': lang})" />
+                <div class="page" style="padding-top: 0px; margin-top: 0px;">
+                    <div class="row" style="margin-bottom: 10px;">
+                        <div class="col-6">
+                            <img t-if="company.logo" t-att-src="image_data_uri(company.logo)" style="max-height: 90px; max-width: 300px;" alt="Company Logo"/>
+                            <div t-else="" style="font-size: 22px; font-weight: 700;">
+                                <span t-field="company.name"/>
+                            </div>
+                        </div>
+                        <div class="col-6 text-end" style="font-size: 14px;">
+                            <div t-field="company.partner_id" t-options='{"widget": "contact", "fields": ["name", "address"], "no_marker": true}'/>
+                        </div>
+                    </div>
+                    <div class="row" style="margin-bottom: 18px;">
+                        <div class="col-6">
+                            <address t-out="get_inv_addr(o)" t-options='{"widget": "contact", "fields": ["address", "name"], "no_marker": True}'/>
+                            <div t-if="o.vat" class="mt16"><t t-out="company.country_id.vat_label or 'Tax ID'"/>: <span t-field="o.vat"/></div>
+                        </div>
+                    </div>
+                    <h2>Statement of Account</h2>
+                    <div id="informations" class="row mt32 mb32">
+                        <div class="col-3 bm-2">
+                            <strong>Date:</strong>
+                            <p t-out="d['today']" class="m-0"/>
+                        </div>
+                        <div class="col-3 bm-2">
+                            <strong>Partner Name:</strong>
+                            <p t-field="o.name" class="m-0"/>
+                        </div>
+                        <div t-if="o.ref" class="col-3 bm-2">
+                            <strong>Partner Code:</strong>
+                            <p t-field="o.ref" class="m-0"/>
+                        </div>
+                    </div>
+                    <t t-if="d['currencies']">
+                        <br/>
+                        <t t-foreach="d['currencies'].items()" t-as="currency">
+                            <t t-set="display_currency" t-value="Currencies[currency[0]]"/>
+                            <t t-set="currency" t-value="currency[1]"/>
+                            <t t-call="partner_statement.activity_balance" name="activity"/>
+                            <t t-call="partner_statement.aging_buckets" t-if="currency['buckets']"/>
+                        </t>
+                    </t>
+                    <p t-if="d.get('no_entries')"><strong>The partner doesn't have due entries.</strong></p>
+                </div>
+            </t>
+        </xpath>
+    </template>
+
+    <template id="detailed_activity_statement_document_logo" inherit_id="partner_statement.detailed_activity_statement_document" priority="90">
+        <xpath expr="//t[@t-call='web.external_layout']" position="replace">
+            <t t-call="web.basic_layout">
+                <t t-set="o" t-value="o.with_context({'lang': lang})" />
+                <div class="page" style="padding-top: 0px; margin-top: 0px;">
+                    <div class="row" style="margin-bottom: 10px;">
+                        <div class="col-6">
+                            <img t-if="company.logo" t-att-src="image_data_uri(company.logo)" style="max-height: 90px; max-width: 300px;" alt="Company Logo"/>
+                            <div t-else="" style="font-size: 22px; font-weight: 700;">
+                                <span t-field="company.name"/>
+                            </div>
+                        </div>
+                        <div class="col-6 text-end" style="font-size: 14px;">
+                            <div t-field="company.partner_id" t-options='{"widget": "contact", "fields": ["name", "address"], "no_marker": true}'/>
+                        </div>
+                    </div>
+                    <div class="row" style="margin-bottom: 18px;">
+                        <div class="col-6">
+                            <address t-out="get_inv_addr(o)" t-options='{"widget": "contact", "fields": ["address", "name"], "no_marker": True}'/>
+                            <div t-if="o.vat" class="mt16"><t t-out="company.country_id.vat_label or 'Tax ID'"/>: <span t-field="o.vat"/></div>
+                        </div>
+                    </div>
+                    <h2>Statement of Account</h2>
+                    <div id="informations" class="row mt32 mb32">
+                        <div class="col-3 bm-2">
+                            <strong>Date:</strong>
+                            <p t-out="d['today']" class="m-0"/>
+                        </div>
+                        <div class="col-3 bm-2">
+                            <strong>Partner Name:</strong>
+                            <p t-field="o.name" class="m-0"/>
+                        </div>
+                        <div t-if="o.ref" class="col-3 bm-2">
+                            <strong>Partner Code:</strong>
+                            <p t-field="o.ref" class="m-0"/>
+                        </div>
+                    </div>
+                    <t t-if="d['currencies']">
+                        <br/>
+                        <t t-foreach="d['currencies'].items()" t-as="currency">
+                            <t t-set="display_currency" t-value="Currencies[currency[0]]"/>
+                            <t t-set="currency" t-value="currency[1]"/>
+                            <t t-set="line_type" t-value="'prior_lines'"/>
+                            <t t-set="ending_amount" t-value="currency['balance_forward']"/>
+                            <t t-set="ending_date" t-value="d['prior_day']"/>
+                            <t t-call="partner_statement.outstanding_balance" name="prior_balance"/>
+                            <t t-call="partner_statement.activity_balance" name="detailed_activity"/>
+                            <t t-set="line_type" t-value="'ending_lines'"/>
+                            <t t-set="ending_amount" t-value="currency['amount_due']"/>
+                            <t t-set="ending_date" t-value="d['end']"/>
+                            <t t-call="partner_statement.outstanding_balance" name="ending_balance"/>
+                            <t t-call="partner_statement.aging_buckets" t-if="currency['buckets']"/>
+                        </t>
+                    </t>
+                    <p t-if="d.get('no_entries')"><strong>The partner doesn't have due entries.</strong></p>
+                </div>
+            </t>
+        </xpath>
+    </template>
+
+    <template id="outstanding_statement_document_logo" inherit_id="partner_statement.outstanding_statement_document" priority="90">
+        <xpath expr="//t[@t-call='web.external_layout']" position="replace">
+            <t t-call="web.basic_layout">
+                <t t-set="o" t-value="o.with_context({'lang': lang})" />
+                <div class="page" style="padding-top: 0px; margin-top: 0px;">
+                    <div class="row" style="margin-bottom: 10px;">
+                        <div class="col-6">
+                            <img t-if="company.logo" t-att-src="image_data_uri(company.logo)" style="max-height: 90px; max-width: 300px;" alt="Company Logo"/>
+                            <div t-else="" style="font-size: 22px; font-weight: 700;">
+                                <span t-field="company.name"/>
+                            </div>
+                        </div>
+                        <div class="col-6 text-end" style="font-size: 14px;">
+                            <div t-field="company.partner_id" t-options='{"widget": "contact", "fields": ["name", "address"], "no_marker": true}'/>
+                        </div>
+                    </div>
+                    <div class="row" style="margin-bottom: 18px;">
+                        <div class="col-6">
+                            <address t-out="get_inv_addr(o)" t-options='{"widget": "contact", "fields": ["address", "name"], "no_marker": True}'/>
+                            <div t-if="o.vat" class="mt16"><t t-out="company.country_id.vat_label or 'Tax ID'"/>: <span t-field="o.vat"/></div>
+                        </div>
+                    </div>
+                    <h2>Statement of Account</h2>
+                    <div id="informations" class="row mt32 mb32">
+                        <div class="col-3 bm-2">
+                            <strong>Date:</strong>
+                            <p t-out="d['today']" class="m-0"/>
+                        </div>
+                        <div class="col-3 bm-2">
+                            <strong>Partner Name:</strong>
+                            <p t-field="o.name" class="m-0"/>
+                        </div>
+                        <div t-if="o.ref" class="col-3 bm-2">
+                            <strong>Partner Code:</strong>
+                            <p t-field="o.ref" class="m-0"/>
+                        </div>
+                    </div>
+                    <t t-if="d['currencies']">
+                        <br/>
+                        <t t-foreach="d['currencies'].items()" t-as="currency">
+                            <t t-set="display_currency" t-value="Currencies[currency[0]]"/>
+                            <t t-set="currency" t-value="currency[1]"/>
+                            <t t-set="line_type" t-value="'lines'"/>
+                            <t t-set="ending_amount" t-value="currency['amount_due']"/>
+                            <t t-set="ending_date" t-value="d['end']"/>
+                            <t t-call="partner_statement.outstanding_balance" name="outstanding"/>
+                            <t t-call="partner_statement.aging_buckets" t-if="currency['buckets']"/>
+                        </t>
+                    </t>
+                    <p t-if="d.get('no_entries')"><strong>The partner doesn't have due entries.</strong></p>
+                </div>
+            </t>
+        </xpath>
+    </template>
+</odoo>

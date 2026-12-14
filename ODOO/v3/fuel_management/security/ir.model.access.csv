@@ -1,0 +1,32 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_fuel_station_user,fuel.station user,model_fuel_station,fuel_management.group_fuel_user,1,1,1,0
+access_fuel_station_manager,fuel.station manager,model_fuel_station,fuel_management.group_fuel_manager,1,1,1,1
+access_fuel_pump_user,fuel.pump user,model_fuel_pump,fuel_management.group_fuel_user,1,1,1,0
+access_fuel_pump_manager,fuel.pump manager,model_fuel_pump,fuel_management.group_fuel_manager,1,1,1,1
+access_fuel_nozzle_user,fuel.nozzle user,model_fuel_nozzle,fuel_management.group_fuel_user,1,1,1,0
+access_fuel_nozzle_manager,fuel.nozzle manager,model_fuel_nozzle,fuel_management.group_fuel_manager,1,1,1,1
+access_fuel_tank_user,fuel.tank user,model_fuel_tank,fuel_management.group_fuel_user,1,1,1,0
+access_fuel_tank_manager,fuel.tank manager,model_fuel_tank,fuel_management.group_fuel_manager,1,1,1,1
+access_fuel_shift_definition_user,fuel.shift.definition user,model_fuel_shift_definition,fuel_management.group_fuel_user,1,0,0,0
+access_fuel_shift_definition_manager,fuel.shift.definition manager,model_fuel_shift_definition,fuel_management.group_fuel_manager,1,1,1,1
+access_fuel_shift_user,fuel.shift user,model_fuel_shift,fuel_management.group_fuel_user,1,1,1,0
+access_fuel_shift_manager,fuel.shift manager,model_fuel_shift,fuel_management.group_fuel_manager,1,1,1,1
+access_fuel_meter_reading_user,fuel.meter.reading user,model_fuel_meter_reading,fuel_management.group_fuel_user,1,1,1,0
+access_fuel_meter_reading_manager,fuel.meter.reading manager,model_fuel_meter_reading,fuel_management.group_fuel_manager,1,1,1,1
+access_fuel_dip_reading_user,fuel.dip.reading user,model_fuel_dip_reading,fuel_management.group_fuel_user,1,1,1,0
+access_fuel_dip_reading_manager,fuel.dip.reading manager,model_fuel_dip_reading,fuel_management.group_fuel_manager,1,1,1,1
+access_fuel_license_user,fuel.license user,model_fuel_license,fuel_management.group_fuel_user,1,1,1,0
+access_fuel_license_manager,fuel.license manager,model_fuel_license,fuel_management.group_fuel_manager,1,1,1,1
+access_fuel_price_wizard_user,fuel.price.wizard user,model_fuel_price_wizard,fuel_management.group_fuel_user,1,1,1,1
+access_fuel_delivery_user,fuel.delivery user,model_fuel_delivery,fuel_management.group_fuel_user,1,1,1,0
+access_fuel_delivery_manager,fuel.delivery manager,model_fuel_delivery,fuel_management.group_fuel_manager,1,1,1,1
+access_fuel_vendor_price_user,fuel.vendor.price user,model_fuel_vendor_price,fuel_management.group_fuel_user,1,0,0,0
+access_fuel_vendor_price_manager,fuel.vendor.price manager,model_fuel_vendor_price,fuel_management.group_fuel_manager,1,1,1,1
+access_fuel_commission_rate_user,fuel.commission.rate user,model_fuel_commission_rate,fuel_management.group_fuel_user,1,1,1,0
+access_fuel_commission_rate_manager,fuel.commission.rate manager,model_fuel_commission_rate,fuel_management.group_fuel_manager,1,1,1,1
+access_fuel_commission_report_user,fuel.commission.report user,model_fuel_commission_report,fuel_management.group_fuel_user,1,1,1,0
+access_fuel_commission_report_manager,fuel.commission.report manager,model_fuel_commission_report,fuel_management.group_fuel_manager,1,1,1,1
+access_fuel_retail_price_mirror_manager,fuel.retail.price.mirror manager,model_fuel_retail_price_mirror,fuel_management.group_fuel_manager,1,1,1,1
+
+access_fuel_commission_report_line_user,fuel.commission.report.line user,model_fuel_commission_report_line,fuel_management.group_fuel_user,1,1,1,0
+access_fuel_commission_report_line_manager,fuel.commission.report.line manager,model_fuel_commission_report_line,fuel_management.group_fuel_manager,1,1,1,1

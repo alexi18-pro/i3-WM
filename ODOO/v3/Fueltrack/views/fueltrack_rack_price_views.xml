@@ -1,0 +1,98 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    
+    <!-- Tree View -->
+    <record id="view_fueltrack_rack_price_tree" model="ir.ui.view">
+        <field name="name">fueltrack.rack.price.tree</field>
+        <field name="model">fueltrack.rack.price</field>
+        <field name="arch" type="xml">
+            <list string="DTN Rack Prices">
+                <field name="terminal_code"/>
+                <field name="terminal_name" optional="show"/>
+                <field name="state_code" optional="show"/>
+                <field name="supplier"/>
+                <field name="product_code" string="Product" decoration-bf="1"/>
+                <field name="price_usd_gal" string="Price (USD/gal)" widget="monetary" decoration-bf="1"/>
+                <field name="effective_date"/>
+                <field name="extracted_at" optional="hide"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- Form View -->
+    <record id="view_fueltrack_rack_price_form" model="ir.ui.view">
+        <field name="name">fueltrack.rack.price.form</field>
+        <field name="model">fueltrack.rack.price</field>
+        <field name="arch" type="xml">
+            <form string="DTN Rack Price" create="false" edit="false">
+                <sheet>
+                    <div class="oe_title">
+                        <h1>
+                            <field name="product_code" readonly="1" class="me-3"/>
+                            <field name="price_usd_gal" readonly="1"/>
+                        </h1>
+                    </div>
+                    <group>
+                        <group string="Terminal Info">
+                            <field name="terminal_code" readonly="1"/>
+                            <field name="terminal_name" readonly="1"/>
+                            <field name="state_code" readonly="1"/>
+                            <field name="padd_region" readonly="1"/>
+                        </group>
+                        <group string="Supplier Info">
+                            <field name="supplier" readonly="1"/>
+                        </group>
+                        <group string="Timestamps">
+                            <field name="effective_date" readonly="1"/>
+                            <field name="extracted_at" readonly="1"/>
+                        </group>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <!-- Search View -->
+    <record id="view_fueltrack_rack_price_search" model="ir.ui.view">
+        <field name="name">fueltrack.rack.price.search</field>
+        <field name="model">fueltrack.rack.price</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="terminal_code"/>
+                <field name="terminal_name"/>
+                <field name="product_code"/>
+                <field name="supplier"/>
+                <field name="state_code"/>
+                <filter string="Group by Terminal" name="group_terminal" context="{'group_by':'terminal_code'}"/>
+                <filter string="Group by Product" name="group_product" context="{'group_by':'product_code'}"/>
+                <filter string="Group by Supplier" name="group_supplier" context="{'group_by':'supplier'}"/>
+                <filter string="Group by State" name="group_state" context="{'group_by':'state_code'}"/>
+                <filter string="Group by Date" name="group_date" context="{'group_by':'effective_date:day'}"/>
+            </search>
+        </field>
+    </record>
+
+    <!-- Action -->
+    <record id="action_fueltrack_rack_price" model="ir.actions.act_window">
+        <field name="name">DTN Rack Prices</field>
+        <field name="res_model">fueltrack.rack.price</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="view_fueltrack_rack_price_search"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                No DTN Rack Prices found!
+            </p>
+            <p>
+                Ensure your API Key is configured and wait for the daily sync, or run it manually.
+            </p>
+        </field>
+    </record>
+
+    <!-- Menu Item (nested under Fueltrack's Data menu) -->
+    <menuitem id="menu_fueltrack_price_dtn" 
+              name="DTN Rack Prices"
+              parent="menu_fueltrack_data"
+              action="action_fueltrack_rack_price"
+              sequence="12"/>
+
+</odoo>

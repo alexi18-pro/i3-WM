@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="report_tms_load_template">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="o">
+                <t t-call="web.external_layout">
+                    <div class="page">
+                        <div class="oe_structure"/>
+                        <h2>Confirmación de Transporte: <span t-field="o.name"/></h2>
+                        
+                        <div class="row mt32 mb32">
+                            <div class="col-6">
+                                <strong>Transportista:</strong>
+                                <p t-field="o.carrier_id.name"/>
+                                <strong>Equipo:</strong>
+                                <p t-field="o.equipment_type"/>
+                            </div>
+                            <div class="col-6">
+                                <strong>Cliente Final:</strong>
+                                <p t-field="o.customer_id.name"/>
+                                <strong>Fecha Prevista:</strong>
+                                <p t-field="o.delivery_date"/>
+                            </div>
+                        </div>
+
+                        <table class="table table-sm o_main_table mt48">
+                            <thead>
+                                <tr>
+                                    <th>Producto</th>
+                                    <th class="text-end">Cantidad</th>
+                                    <th class="text-end">UdM</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr t-foreach="o.line_ids" t-as="line">
+                                    <td><span t-field="line.product_id.name"/></td>
+                                    <td class="text-end"><span t-field="line.quantity"/></td>
+                                    <td class="text-end"><span t-field="line.uom_id.name"/></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                        
+                        <div class="mt64">
+                            <p><strong>Notas de Entrega:</strong> Por favor confirmar recepción de este documento y enviar estatus de rastreo al llegar a la terminal.</p>
+                        </div>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+</odoo>

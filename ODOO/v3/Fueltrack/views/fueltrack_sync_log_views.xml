@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+  <!-- ==================== SYNC LOG: LIST VIEW ==================== -->
+  <record id="view_fueltrack_sync_log_list" model="ir.ui.view">
+    <field name="name">fueltrack.sync.log.list</field>
+    <field name="model">fueltrack.sync.log</field>
+    <field name="arch" type="xml">
+      <list string="Sync History" create="false" edit="false">
+        <field name="sync_date"/>
+        <field name="source" widget="badge"/>
+        <field name="status" widget="badge"
+               decoration-success="status == 'success'"
+               decoration-danger="status == 'error'"
+               decoration-warning="status == 'partial'"/>
+        <field name="message"/>
+        <field name="config_id" optional="hide"/>
+      </list>
+    </field>
+  </record>
+
+  <!-- ==================== SYNC LOG: FORM VIEW ==================== -->
+  <record id="view_fueltrack_sync_log_form" model="ir.ui.view">
+    <field name="name">fueltrack.sync.log.form</field>
+    <field name="model">fueltrack.sync.log</field>
+    <field name="arch" type="xml">
+      <form string="Sync Log" create="false" edit="false">
+        <sheet>
+          <group>
+            <group string="General">
+              <field name="sync_date" readonly="1"/>
+              <field name="source" readonly="1"/>
+              <field name="status" readonly="1" widget="badge"
+                     decoration-success="status == 'success'"
+                     decoration-danger="status == 'error'"
+                     decoration-warning="status == 'partial'"/>
+              <field name="config_id" readonly="1"/>
+            </group>
+          </group>
+
+          <group string="Summary">
+            <field name="message" readonly="1" nolabel="1" colspan="2"/>
+          </group>
+
+          <group string="Details (JSON)" invisible="not details">
+            <field name="details" readonly="1" nolabel="1" colspan="2"
+                   widget="text"/>
+          </group>
+
+          <group string="Errors" invisible="not errors">
+            <field name="errors" readonly="1" nolabel="1" colspan="2"
+                   widget="text"/>
+          </group>
+        </sheet>
+      </form>
+    </field>
+  </record>
+
+  <!-- ==================== SYNC LOG: SEARCH VIEW ==================== -->
+  <record id="view_fueltrack_sync_log_search" model="ir.ui.view">
+    <field name="name">fueltrack.sync.log.search</field>
+    <field name="model">fueltrack.sync.log</field>
+    <field name="arch" type="xml">
+      <search>
+        <field name="sync_date"/>
+        <field name="status"/>
+        <field name="source"/>
+        <filter string="Success" name="success"
+                domain="[('status', '=', 'success')]"/>
+        <filter string="Errors" name="errors"
+                domain="[('status', '=', 'error')]"/>
+        <filter string="Partial" name="partial"
+                domain="[('status', '=', 'partial')]"/>
+        <separator/>
+        <filter string="CRON" name="cron"
+                domain="[('source', '=', 'cron')]"/>
+        <filter string="Manual" name="manual"
+                domain="[('source', '=', 'manual')]"/>
+        <separator/>
+        <filter string="Group by Status" name="group_status"
+                context="{'group_by': 'status'}"/>
+        <filter string="Group by Source" name="group_source"
+                context="{'group_by': 'source'}"/>
+        <filter string="Group by Date" name="group_date"
+                context="{'group_by': 'sync_date:day'}"/>
+      </search>
+    </field>
+  </record>
+
+</odoo>

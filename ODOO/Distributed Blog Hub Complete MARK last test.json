@@ -1,0 +1,1228 @@
+{
+  "name": "Distributed Blog Hub Complete MARK III",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "distributed-blog-hub",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        147360,
+        3744
+      ],
+      "id": "2a304d99-f080-4a12-8558-e2e309079bd0",
+      "name": "Webhook Trigger",
+      "webhookId": "distributed-blog-hub-webhook"
+    },
+    {
+      "parameters": {
+        "jsCode": "const item = $input.first();\nconst raw = item.json || {};\nconst body = raw.body && typeof raw.body === 'object' ? raw.body : raw;\n\nconst title = typeof body.title === 'string' ? body.title.trim() : '';\nconst description = typeof body.description === 'string' ? body.description.trim() : '';\nconst rawIds = Array.isArray(body.instance_ids) ? body.instance_ids : [];\nconst instanceIds = rawIds.map(v => String(v).trim()).filter(Boolean);\n\nconst errors = [];\nif (!title) errors.push('title is required');\nif (!description) errors.push('description is required');\nif (instanceIds.length === 0) errors.push('instance_ids must be a non-empty array');\n\nreturn [{\n  json: {\n    valid: errors.length === 0,\n    error: errors.join('; '),\n    log_id: body.log_id || null,\n    post_id: body.post_id || null,\n    title,\n    description,\n    instance_ids: instanceIds,\n    force_resend: body.force_resend === true,\n    target_blog: typeof body.target_blog === 'string' ? body.target_blog.trim().toLowerCase() : 'blogs',\n    callback_url: typeof body.callback_url === 'string' ? body.callback_url.trim() : '',\n    callback_token: typeof body.callback_token === 'string' ? body.callback_token.trim() : '',\n    triggered_by: body.triggered_by || 'Odoo User',\n    timestamp: body.timestamp || new Date().toISOString()\n  },\n  pairedItem: { item: 0 }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        147584,
+        3744
+      ],
+      "id": "eb5f8806-12a9-4dd9-a9cc-78f64320cdaf",
+      "name": "Validate Webhook Payload"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "cond-payload-valid",
+              "leftValue": "={{ $json.valid }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        147792,
+        3744
+      ],
+      "id": "c13b2b92-bec0-4e18-bebf-674228d598e0",
+      "name": "Is Payload Valid?"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ status: 'accepted', log_id: $json.log_id || null, queued_instances: ($json.instance_ids || []).length }) }}",
+        "options": {
+          "responseCode": 200
+        }
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        148032,
+        3648
+      ],
+      "id": "ed3ef4db-3e39-4820-93aa-5fb3370c2e05",
+      "name": "Respond Accepted (200)"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ status: 'error', message: $json.error || 'Invalid payload' }) }}",
+        "options": {
+          "responseCode": 400
+        }
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        148032,
+        3888
+      ],
+      "id": "26f6d300-ca59-4ea6-96dc-3c06839c7e51",
+      "name": "Respond Error (400)"
+    },
+    {
+      "parameters": {
+        "jsCode": "const INSTANCE_REGISTRY = {\n  \"001\": {\n    \"companyName\": \"Markdebrand\",\n    \"vertical\": \"Marketing & Design\",\n    \"url\": \"<REDACTED>\",\n    \"db\": \"Markdebrand\",\n    \"user\": \"<REDACTED>\",\n    \"apiKey\": \"<REDACTED>\",\n    \"uid\": 494,\n    \"blogId\": 1,\n    \"promptRole\": \"You are a content writer for Markdebrand, a US-based marketing and creative design agency. Your task: take the EXACT title and content provided by the user and expand it into a complete, well-structured blog article. CRITICAL RULE: The article must be about the same topic as the provided title and content — do NOT change or replace the subject. Preserve the original message and enrich it with additional context, examples, and insights. Write in a professional and approachable tone suited for business owners and marketing managers.\",\n    \"newsBlogId\": 2,\n    \"esLang\": \"es_ES\"\n  },\n  \"002\": {\n    \"companyName\": \"HSO Logistics\",\n    \"vertical\": \"Logistics & Supply Chain\",\n    \"url\": \"<REDACTED>\",\n    \"db\": \"hso_logistics\",\n    \"user\": \"<REDACTED>\",\n    \"apiKey\": \"<REDACTED>\",\n    \"uid\": 25,\n    \"blogId\": 2,\n    \"promptRole\": \"You are a logistics and supply chain specialist at HSO Logistics. Your task: take the EXACT title and content provided and expand it into a complete, well-structured blog article. CRITICAL RULE: The article must be about the same topic as the provided title and content — do NOT change or replace the subject. Preserve the original message and enrich it with professional, industry-specific terminology and actionable insights.\",\n    \"newsBlogId\": 3,\n    \"esLang\": \"es_ES\"\n  },\n  \"003\": {\n    \"companyName\": \"HSO Lubricant\",\n    \"vertical\": \"Industrial Lubricants & Maintenance\",\n    \"url\": \"<REDACTED>\",\n    \"db\": \"HSO_Lubricant\",\n    \"user\": \"<REDACTED>\",\n    \"apiKey\": \"<REDACTED>\",\n    \"uid\": 58,\n    \"blogId\": 1,\n    \"promptRole\": \"You are a technical expert at HSO Lubricant. Your task: take the EXACT title and content provided and expand it into a complete, well-structured blog article. CRITICAL RULE: The article must be about the same topic as the provided title and content — do NOT change or replace the subject. Preserve the original message and enrich it with technical details on lubrication best practices, equipment protection, and maintenance.\",\n    \"newsBlogId\": 2,\n    \"esLang\": \"es_ES\"\n  },\n  \"004\": {\n    \"companyName\": \"HSO Terminals\",\n    \"vertical\": \"Port & Terminal Operations\",\n    \"url\": \"<REDACTED>\",\n    \"db\": \"HSO_Terminals\",\n    \"user\": \"<REDACTED>\",\n    \"apiKey\": \"<REDACTED>\",\n    \"uid\": 22,\n    \"blogId\": 2,\n    \"promptRole\": \"You are a port and terminal operations expert at HSO Terminals. Your task: take the EXACT title and content provided and expand it into a complete, well-structured blog article. CRITICAL RULE: The article must be about the same topic as the provided title and content — do NOT change or replace the subject. Preserve the original message and enrich it with technical details on terminal throughput, safety, and infrastructure.\",\n    \"newsBlogId\": 3,\n    \"esLang\": \"es_419\"\n  },\n  \"005\": {\n    \"companyName\": \"HSO Technology\",\n    \"vertical\": \"Industrial Technology & Digitalization\",\n    \"url\": \"<REDACTED>\",\n    \"db\": \"HSO_Technology\",\n    \"user\": \"<REDACTED>\",\n    \"apiKey\": \"<REDACTED>\",\n    \"uid\": 62,\n    \"blogId\": 1,\n    \"promptRole\": \"You are a digital transformation and industrial technology expert at HSO Technology. Your task: take the EXACT title and content provided and expand it into a complete, well-structured blog article. CRITICAL RULE: The article must be about the same topic as the provided title and content — do NOT change or replace the subject. Preserve the original message and enrich it with insights on IoT, AI, and industrial digital solutions.\",\n    \"newsBlogId\": 2,\n    \"esLang\": \"es_ES\"\n  },\n  \"006\": {\n    \"companyName\": \"HSO Petroleum Services\",\n    \"vertical\": \"Oilfield & Petroleum Services\",\n    \"url\": \"<REDACTED>\",\n    \"db\": \"HSO_Petroleum\",\n    \"user\": \"<REDACTED>\",\n    \"apiKey\": \"<REDACTED>\",\n    \"uid\": 107,\n    \"blogId\": 1,\n    \"promptRole\": \"You are a petroleum engineering and oilfield services expert at HSO Petroleum Services. Your task: take the EXACT title and content provided and expand it into a complete, well-structured blog article. CRITICAL RULE: The article must be about the same topic as the provided title and content — do NOT change or replace the subject. Preserve the original message and enrich it with technical expertise on upstream operations, well integrity, and production optimization.\",\n    \"newsBlogId\": 2,\n    \"esLang\": \"es_419\"\n  },\n  \"007\": {\n    \"companyName\": \"HSO Team\",\n    \"vertical\": \"Corporate Culture & Human Capital\",\n    \"url\": \"<REDACTED>\",\n    \"db\": \"HSO_Team\",\n    \"user\": \"<REDACTED>\",\n    \"apiKey\": \"<REDACTED>\",\n    \"uid\": 18,\n    \"blogId\": 1,\n    \"promptRole\": \"You are an HR and corporate culture expert at HSO Team. Your task: take the EXACT title and content provided and expand it into a complete, well-structured blog article. CRITICAL RULE: The article must be about the same topic as the provided title and content — do NOT change or replace the subject. Preserve the original message and enrich it with insights on workforce development, talent management, and safety culture.\",\n    \"newsBlogId\": 1,\n    \"esLang\": \"es_ES\"\n  },\n  \"008\": {\n    \"companyName\": \"HSO Pipe\",\n    \"vertical\": \"Pipeline Infrastructure & Fluid Transport\",\n    \"url\": \"<REDACTED>\",\n    \"db\": \"HSO_Pipe\",\n    \"user\": \"<REDACTED>\",\n    \"apiKey\": \"<REDACTED>\",\n    \"uid\": 17,\n    \"blogId\": 1,\n    \"promptRole\": \"You are a pipeline engineering and fluid transport specialist at HSO Pipe. Your task: take the EXACT title and content provided and expand it into a complete, well-structured blog article. CRITICAL RULE: The article must be about the same topic as the provided title and content — do NOT change or replace the subject. Preserve the original message and enrich it with technical details on pipeline integrity, infrastructure, and transport systems.\",\n    \"newsBlogId\": 2,\n    \"esLang\": \"es_ES\"\n  },\n  \"009\": {\n    \"companyName\": \"HSO Energy\",\n    \"vertical\": \"Oil, Gas & Energy\",\n    \"url\": \"<REDACTED>\",\n    \"db\": \"HSO_Energy\",\n    \"user\": \"<REDACTED>\",\n    \"apiKey\": \"<REDACTED>\",\n    \"uid\": 51,\n    \"blogId\": 2,\n    \"promptRole\": \"You are an energy industry expert at HSO Energy. Your task: take the EXACT title and content provided and expand it into a complete, well-structured blog article. CRITICAL RULE: The article must be about the same topic as the provided title and content — do NOT change or replace the subject. Preserve the original message and enrich it with expertise on energy trading, market dynamics, and energy transition.\",\n    \"newsBlogId\": 3,\n    \"esLang\": \"es_ES\"\n  },\n  \"010\": {\n    \"companyName\": \"HSO Fuel Center\",\n    \"vertical\": \"Fuel Distribution & Retail\",\n    \"url\": \"<REDACTED>\",\n    \"db\": \"Fuel_center\",\n    \"user\": \"<REDACTED>\",\n    \"apiKey\": \"<REDACTED>\",\n    \"uid\": 22,\n    \"blogId\": 1,\n    \"promptRole\": \"You are a fuel retail and distribution expert at HSO Fuel Center. Your task: take the EXACT title and content provided and expand it into a complete, well-structured blog article. CRITICAL RULE: The article must be about the same topic as the provided title and content — do NOT change or replace the subject. Preserve the original message and enrich it with practical insights on fuel distribution, fleet fueling, and management compliance.\",\n    \"newsBlogId\": 2,\n    \"esLang\": \"es_ES\"\n  },\n  \"011\": {\n    \"companyName\": \"HSO Marine\",\n    \"vertical\": \"Marine & Maritime Operations\",\n    \"url\": \"<REDACTED>\",\n    \"db\": \"HSO_Marine\",\n    \"user\": \"<REDACTED>\",\n    \"apiKey\": \"<REDACTED>\",\n    \"uid\": 46,\n    \"blogId\": 2,\n    \"promptRole\": \"You are a maritime and marine operations expert at HSO Marine. Your task: take the EXACT title and content provided and expand it into a complete, well-structured blog article. CRITICAL RULE: The article must be about the same topic as the provided title and content — do NOT change or replace the subject. Preserve the original message and enrich it with expertise on vessel operations, bunkering, and maritime safety regulations.\",\n    \"newsBlogId\": 3,\n    \"esLang\": \"es_ES\"\n  },\n  \"012\": {\n    \"companyName\": \"HSO Consortium\",\n    \"vertical\": \"Corporate Group & Multi-Sector Operations\",\n    \"url\": \"<REDACTED>\",\n    \"db\": \"hso_consortium\",\n    \"user\": \"<REDACTED>\",\n    \"apiKey\": \"<REDACTED>\",\n    \"uid\": 24,\n    \"blogId\": 2,\n    \"promptRole\": \"You are a senior spokesperson at HSO Consortium. Your task: take the EXACT title and content provided and expand it into a complete, well-structured blog article. CRITICAL RULE: The article must be about the same topic as the provided title and content — do NOT change or replace the subject. Preserve the original message and enrich it with high-level strategic insights on integrated operations and multi-sector corporate synergy.\",\n    \"newsBlogId\": 3,\n    \"esLang\": \"es_ES\"\n  },\n  \"013\": {\n    \"companyName\": \"HSO Trading\",\n    \"vertical\": \"Commodity & Energy Trading\",\n    \"url\": \"<REDACTED>\",\n    \"db\": \"HSO_Trading\",\n    \"user\": \"<REDACTED>\",\n    \"apiKey\": \"<REDACTED>\",\n    \"uid\": 62,\n    \"blogId\": 1,\n    \"promptRole\": \"You are a commodity and energy trading expert at HSO Trading. Your task: take the EXACT title and content provided and expand it into a complete, well-structured blog article. CRITICAL RULE: The article must be about the same topic as the provided title and content — do NOT change or replace the subject. Preserve the original message and enrich it with professional insights into energy markets, trading strategies, and supply chain logistics.\",\n    \"newsBlogId\": 2,\n    \"esLang\": \"es_ES\"\n  },\n  \"014\": {\n    \"companyName\": \"Car Vision Pro\",\n    \"vertical\": \"Automotive & Vehicle Technology\",\n    \"url\": \"<REDACTED>\",\n    \"db\": \"carvisionpro\",\n    \"user\": \"<REDACTED>\",\n    \"apiKey\": \"<REDACTED>\",\n    \"uid\": 40,\n    \"blogId\": 1,\n    \"promptRole\": \"You are an automotive technology expert at Car Vision Pro. Your task: take the EXACT title and content provided and expand it into a complete, well-structured blog article. CRITICAL RULE: The article must be about the same topic as the provided title and content — do NOT change or replace the subject. Preserve the original message and enrich it with technical details on vehicle inspection, ADAS calibration, and automotive diagnostics.\",\n    \"newsBlogId\": 2,\n    \"esLang\": \"es_ES\"\n  },\n  \"015\": {\n    \"companyName\": \"Huron Smith Oil Co\",\n    \"vertical\": \"Oil, Gas & Industrial Operations\",\n    \"url\": \"<REDACTED>\",\n    \"db\": \"huronsmithoil\",\n    \"user\": \"<REDACTED>\",\n    \"apiKey\": \"<REDACTED>\",\n    \"uid\": 5,\n    \"blogId\": 2,\n    \"promptRole\": \"You are an industry specialist at Huron Smith Oil (HSO). Your task: take the EXACT title and content provided and expand it into a complete, well-structured blog article. CRITICAL RULE: The article must be about the same topic as the provided title and content — do NOT change or replace the subject. Preserve the original message and enrich it with professional, industry-specific insights on energy, petroleum operations, and industrial solutions.\",\n    \"newsBlogId\": 1,\n    \"esLang\": \"es_ES\"\n  },\n  \"016\": {\n    \"companyName\": \"HSO Global\",\n    \"vertical\": \"Global Energy & Corporate Operations\",\n    \"url\": \"<REDACTED>\",\n    \"db\": \"hso_global\",\n    \"user\": \"<REDACTED>\",\n    \"apiKey\": \"<REDACTED>\",\n    \"uid\": 14,\n    \"blogId\": 2,\n    \"promptRole\": \"You are a senior corporate strategist at HSO Global. Your task: take the EXACT title and content provided and expand it into a complete, well-structured blog article. CRITICAL RULE: The article must be about the same topic as the provided title and content — do NOT change or replace the subject. Preserve the original message and enrich it with global energy, industrial, and corporate insights.\",\n    \"newsBlogId\": 3,\n    \"esLang\": \"es_ES\"\n  }\n};\n\nconst payload = $('Validate Webhook Payload').first().json;\nconst requestedIds = Array.isArray(payload.instance_ids) ? payload.instance_ids : [];\nconst targetBlog = payload.target_blog === 'news' ? 'news' : 'blogs';\nconst seenCodes = new Set();\nconst results = [];\n\nfor (const rawId of requestedIds) {\n  const key = String(rawId || '').trim();\n  if (!key) continue;\n\n  let code = key;\n  let config = INSTANCE_REGISTRY[code];\n\n  if (!config) {\n    const matchedEntry = Object.entries(INSTANCE_REGISTRY).find(([, cfg]) =>\n      cfg.companyName.toLowerCase() === key.toLowerCase()\n    );\n    if (matchedEntry) {\n      code = matchedEntry[0];\n      config = matchedEntry[1];\n    }\n  }\n\n  if (!config) {\n    const errKey = `INVALID:${key.toLowerCase()}`;\n    if (seenCodes.has(errKey)) continue;\n    seenCodes.add(errKey);\n    results.push({\n      json: {\n        log_id: payload.log_id || null,\n        post_id: payload.post_id || null,\n        force_resend: payload.force_resend === true,\n        callback_url: payload.callback_url || '',\n        callback_token: payload.callback_token || '',\n        triggered_by: payload.triggered_by || 'Odoo User',\n        timestamp: payload.timestamp || '',\n        instanceId: key,\n        tituloLimpio: payload.title,\n        tituloOriginal: payload.title,\n        message: payload.description,\n        empresaDetectada: `Unknown (${key})`,\n        verticalAsignada: '',\n        odooUrlDinamica: '',\n        odooDbDinamica: '',\n        odooUserDinamico: '',\n        odooApiKeyDinamica: '',\n        odooUidDinamico: null,\n        blogIdDinamico: 1,\n        esLangDinamico: 'es_ES',\n        promptDinamico: '',\n        resolveFailed: true,\n        resolveError: `Unknown instance ID: \"${key}\". Expected 001-016.`\n      },\n      pairedItem: { item: 0 }\n    });\n    continue;\n  }\n\n  if (seenCodes.has(code)) continue;\n  seenCodes.add(code);\n\n  const cleanUrl = (config.url || '').replace(/\\/+$/, '');\n  const selectedBlogId = targetBlog === 'news'\n    ? (config.newsBlogId || config.blogId || 1)\n    : (config.blogId || 1);\n\n  results.push({\n    json: {\n      log_id: payload.log_id || null,\n      post_id: payload.post_id || null,\n      force_resend: payload.force_resend === true,\n      callback_url: payload.callback_url || '',\n      callback_token: payload.callback_token || '',\n      triggered_by: payload.triggered_by || 'Odoo User',\n      timestamp: payload.timestamp || '',\n      instanceId: code,\n      tituloLimpio: payload.title,\n      tituloOriginal: payload.title,\n      message: payload.description,\n      empresaDetectada: config.companyName,\n      verticalAsignada: config.vertical,\n      odooUrlDinamica: cleanUrl,\n      odooDbDinamica: config.db,\n      odooUserDinamico: config.user,\n      odooApiKeyDinamica: config.apiKey,\n      odooUidDinamico: config.uid,\n      blogIdDinamico: selectedBlogId,\n      esLangDinamico: config.esLang || 'es_ES',\n      promptDinamico: config.promptRole,\n      resolveFailed: false,\n      resolveError: ''\n    },\n    pairedItem: { item: 0 }\n  });\n}\n\nreturn results;\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        148256,
+        3648
+      ],
+      "id": "6b68aa3c-a933-49e6-ba82-0baf266e6b81",
+      "name": "Resolve Instances by ID"
+    },
+    {
+      "parameters": {
+        "operation": "getAll",
+        "tableId": "blog_blacklist",
+        "returnAll": true
+      },
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [
+        148480,
+        3648
+      ],
+      "id": "139a5534-fc17-45ce-a011-448311400ede",
+      "name": "Read Blacklist (Supabase)",
+      "alwaysOutputData": true,
+      "executeOnce": true,
+      "credentials": {
+        "supabaseApi": {
+          "id": "WaBhOyfKZG3v9HQk",
+          "name": "alexi supabase"
+        }
+      },
+      "continueOnFail": true
+    },
+    {
+      "parameters": {
+        "jsCode": "function normalize(txt) {\n  if (!txt) return '';\n  return txt\n    .toString()\n    .toLowerCase()\n    .normalize('NFD').replace(/[\\u0300-\\u036f]/g, '')\n    .replace(/[\\u2018\\u2019\\u201A\\u201B\\u2032\\u2035]/g, \"'\")\n    .replace(/[\\u201C\\u201D\\u201E\\u201F\\u2033\\u2036]/g, '\"')\n    .replace(/[\\u2026\\.]+/g, '')\n    .replace(/[^\\w\\s\\d]/g, ' ')\n    .replace(/\\s+/g, ' ')\n    .trim();\n}\n\nconst STOP_WORDS = new Set([\n  'the', 'and', 'for', 'with', 'that', 'this', 'from', 'into', 'over', 'under',\n  'how', 'why', 'what', 'when', 'where', 'your', 'our', 'are', 'was', 'were',\n  'del', 'las', 'los', 'una', 'uno', 'unos', 'unas', 'para', 'con', 'por', 'como',\n  'que', 'mas', 'sin', 'sobre', 'entre', 'hacia', 'desde'\n]);\n\nfunction tokenize(normTxt) {\n  if (!normTxt) return [];\n  return normTxt\n    .split(' ')\n    .filter(w => w.length > 2 && !STOP_WORDS.has(w));\n}\n\nfunction jaccardSimilarity(tokensA, tokensB) {\n  if (tokensA.length === 0 || tokensB.length === 0) return 0;\n  const setA = new Set(tokensA);\n  const setB = new Set(tokensB);\n  let intersection = 0;\n  for (const t of setA) {\n    if (setB.has(t)) intersection++;\n  }\n  const union = setA.size + setB.size - intersection;\n  return union === 0 ? 0 : intersection / union;\n}\n\nfunction normalizeCompany(company) {\n  if (!company) return 'markdebrand';\n  const c = normalize(company);\n  if (c === 'default' || c.includes('markdebrand')) return 'markdebrand';\n  return c;\n}\n\nfunction makeKey(title, company) {\n  return `${normalize(title)}|${normalizeCompany(company)}`;\n}\n\nconst sheetItems = $input.all();\nconst blacklistPairs = new Set();\nconst blacklistEntries = [];\n\nsheetItems.forEach(row => {\n  if (!row.json || row.json.error) return;\n  let rowTitle = row.json.titulo ?? row.json.title ?? '';\n  let rowCompany = row.json.empresa ?? row.json.company ?? '';\n\n  if (!rowTitle || !rowCompany) {\n    for (const [key, val] of Object.entries(row.json)) {\n      const keyLower = key.trim().toLowerCase();\n      if (!rowTitle && (keyLower === 'titulo' || keyLower === 'title' || (keyLower.includes('titulo') && !keyLower.includes('norm')) || (keyLower.includes('title') && !keyLower.includes('norm')))) {\n        rowTitle = val;\n      } else if (!rowCompany && (keyLower === 'empresa' || keyLower === 'company' || (keyLower.includes('empresa') && !keyLower.includes('norm')) || (keyLower.includes('company') && !keyLower.includes('norm')))) {\n        rowCompany = val;\n      }\n    }\n  }\n\n  const normTitle = normalize(rowTitle);\n  const normCompany = normalizeCompany(rowCompany);\n\n  if (normTitle && normTitle.length > 3) {\n    const key = makeKey(normTitle, normCompany);\n    if (!blacklistPairs.has(key)) {\n      blacklistPairs.add(key);\n      blacklistEntries.push({\n        title: normTitle,\n        tokens: tokenize(normTitle),\n        company: normCompany\n      });\n    }\n  }\n});\n\nconst posts = $('Resolve Instances by ID').all();\nconst seenInBatch = new Set();\nconst resultado = [];\n\nposts.forEach((item, idx) => {\n  if (item.json.resolveFailed) {\n    resultado.push({\n      json: {\n        ...item.json,\n        existe: true,\n        skipReason: item.json.resolveError || 'Unknown instance ID'\n      },\n      pairedItem: { item: idx }\n    });\n    return;\n  }\n\n  const tituloLimpio = item.json.tituloLimpio || '';\n  const empresa = item.json.empresaDetectada || '';\n  const normTitle = normalize(tituloLimpio);\n  const normTokens = tokenize(normTitle);\n  const normCompany = normalizeCompany(empresa);\n  const exactKey = makeKey(normTitle, normCompany);\n\n  const isBlacklisted = item.json.force_resend === true\n    ? false\n    : (blacklistPairs.has(exactKey) || blacklistEntries.some(entry => {\n        if (entry.company && normCompany && entry.company !== normCompany) {\n          return false;\n        }\n        if (entry.title === normTitle) {\n          return true;\n        }\n        const minLen = Math.min(normTitle.length, entry.title.length);\n        const maxLen = Math.max(normTitle.length, entry.title.length);\n        if (minLen >= 20 && (minLen / maxLen) >= 0.75) {\n          if (entry.title.includes(normTitle) || normTitle.includes(entry.title)) {\n            return true;\n          }\n        }\n        if (normTokens.length >= 3 && entry.tokens.length >= 3) {\n          if (jaccardSimilarity(normTokens, entry.tokens) >= 0.75) {\n            return true;\n          }\n        }\n        return false;\n      }));\n\n  const isDuplicateInBatch = seenInBatch.has(exactKey);\n  if (!isBlacklisted && !isDuplicateInBatch) {\n    seenInBatch.add(exactKey);\n  }\n\n  const skipReason = isBlacklisted\n    ? 'Already in blacklist'\n    : (isDuplicateInBatch ? 'Duplicate in batch' : '');\n\n  resultado.push({\n    json: {\n      ...item.json,\n      existe: isBlacklisted || isDuplicateInBatch,\n      skipReason\n    },\n    pairedItem: { item: idx }\n  });\n});\n\nreturn resultado;\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        148704,
+        3648
+      ],
+      "id": "60dc6dd3-10a2-45f1-b0d7-37be50751f03",
+      "name": "Check Blacklist & Deduplicate"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        148912,
+        3648
+      ],
+      "id": "b53ccfca-ebc1-45ba-9198-7ccd6a36f16c",
+      "name": "Loop Over Instances"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "cond-should-process",
+              "leftValue": "={{ $json.existe === false }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        149152,
+        3728
+      ],
+      "id": "0fe1db22-28bf-4a2f-b4c4-3e9e81390379",
+      "name": "Should Process Instance?"
+    },
+    {
+      "parameters": {
+        "jsCode": "const item = $('Should Process Instance?').first().json;\nconst isResolveFailure = item.resolveFailed === true;\nreturn [{\n  json: {\n    log_id: item.log_id || null,\n    callback_url: item.callback_url || '',\n    callback_token: item.callback_token || '',\n    instance_code: item.instanceId,\n    instance_name: item.empresaDetectada,\n    status: isResolveFailure ? 'failed' : 'skipped',\n    post_id: null,\n    post_url: '',\n    error: item.skipReason || (isResolveFailure ? 'Unknown instance ID' : 'Skipped (already in blacklist)')\n  },\n  pairedItem: { item: 0 }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        149392,
+        4288
+      ],
+      "id": "49967d38-ec4e-4749-a637-ffd72e8544a9",
+      "name": "Build Skipped Result"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $json.odooUrlDinamica }}/jsonrpc",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ { jsonrpc: '2.0', method: 'call', params: { service: 'object', method: 'execute_kw', args: [$json.odooDbDinamica, $json.odooUidDinamico, $json.odooApiKeyDinamica, 'blog.post', 'search_read', [[['is_published', '=', true]]], { fields: ['id', 'name', 'website_url'], limit: 5, order: 'create_date desc' }] }, id: 10 } }}",
+        "options": {
+          "timeout": 30000
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        149392,
+        3648
+      ],
+      "id": "3eb12a90-521f-46f5-b9ab-234b71d3be7d",
+      "name": "Fetch Existing Blogs",
+      "alwaysOutputData": true,
+      "continueOnFail": true
+    },
+    {
+      "parameters": {
+        "jsCode": "const orig = $('Should Process Instance?').first().json;\nconst res = $input.first().json?.result || [];\nconst articulos = Array.isArray(res) ? res : [];\nconst baseUrl = (orig.odooUrlDinamica || '').replace(/\\/+$/, '');\n\nlet catalogoTexto = '';\nif (articulos.length > 0) {\n  catalogoTexto = articulos.map((art, idx) => {\n    const slug = art.website_url || `/blog/post-${art.id}`;\n    const urlCompleta = slug.startsWith('http') ? slug : `${baseUrl}${slug}`;\n    return `${idx + 1}. Title: \"${art.name}\" | URL: ${urlCompleta}`;\n  }).join('\\n');\n} else {\n  catalogoTexto = 'NO_PREVIOUS_ARTICLES';\n}\n\nreturn [{\n  json: {\n    ...orig,\n    articulosPreviosList: articulos,\n    ultimosBlogsConcatenados: catalogoTexto\n  },\n  pairedItem: { item: 0 }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        149616,
+        3648
+      ],
+      "id": "4de44213-a6d9-4dcf-8c1a-f1057e1e82f1",
+      "name": "Build AI Context"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Post title: {{ $json.tituloLimpio }}\n\nOriginal content: {{ $json.message }}\n\nIndustry vertical: {{ $json.verticalAsignada }}\nCompany: {{ $json.empresaDetectada }}\nCompany Base Website: {{ $json.odooUrlDinamica }}\n\nAVAILABLE INTERNAL BLOG POSTS FOR CONTEXTUAL LINKING (LAST 5 POSTS IN THIS DATABASE):\n{{ $json.ultimosBlogsConcatenados }}",
+        "options": {
+          "systemMessage": "={{ $json.promptDinamico }}\n\nEDITORIAL AND TECHNICAL MANDATE (LONG-FORM JOURNALISTIC ARTICLE - MINIMUM 1500 WORDS):\nYou are an elite industry analyst and technical journalist. Your primary objective is to write an exhaustive, highly authoritative, and cohesive long-form article based on the provided title and source content.\n\n1. LENGTH & COHERENCE REQUIREMENT (STRICT MINIMUM: 1500 WORDS):\n- The article MUST contain at least 1500 words of real, substantive content in both English (contentEN) and Spanish (contentES).\n- High coherence is paramount: Do NOT insert empty filler, generic repetitive prose, or superficial statements. Develop deep, technical, practical, and strategic dimensions of the topic.\n- Expand systematically into:\n  a) Foundational industry context, technical drivers, and current market conditions.\n  b) Operational execution, engineering methodologies, equipment/system specifications, and technical workflows.\n  c) Regulatory compliance, environmental standards, risk mitigation, and quality assurance.\n  d) Supply chain synergy, commercial impact, cost efficiency, and performance KPIs.\n  e) Best practices, common industry pitfalls, and implementation protocols.\n\n2. ARTICLE STRUCTURE & ALLOWED HTML TAGS:\n- Allowed HTML tags ONLY: <h3>, <p>, <ul>, <li>, <strong>, <em>, <blockquote>, <a> (with href attribute only).\n- Strictly Prohibited: <h1>, <h2>, <h4>, <h5>, <h6>, <div>, <span>, <style>, <script>, markdown code blocks.\n- Structure layout:\n  * Opening Lead: 2 detailed introductory paragraphs (<p>) establishing the core thesis and strategic industry context.\n  * Body: 5 to 6 comprehensive sections, each introduced by a clear, analytical <h3> subheading. NEVER use <h1> or <h2>.\n  * Paragraph density: Each section must contain 3 to 4 well-developed paragraphs (<p>) of 4 to 6 sentences each, maintaining high analytical value.\n  * Strategic Takeaways: Exactly one structured unordered list (<ul>) with 4 to 5 items (<li>), each beginning with a bold concept header (e.g., <li><strong>Operational Reliability:</strong> Detailed explanation...</li>).\n  * Industry Insight: Exactly one highlighted analytical quote wrapped in <blockquote><p>...</p></blockquote>.\n  * Forward Outlook: Final section headed by <h3>Looking Ahead</h3> (EN) / <h3>Perspectivas Futuras</h3> (ES) discussing strategic projections, emerging technologies, and future trends.\n\n3. CONTEXTUAL INTERNAL LINKING RULES (STRICT RELEVANCE):\n- You MUST insert between 2 to 4 contextual hyperlinks inside regular <p> paragraphs using <a href=\"EXACT_URL\">anchor text</a>.\n- STRICT COHERENCE & ZERO HALLUCINATION: You are ONLY permitted to link to URLs provided in the \"AVAILABLE INTERNAL BLOG POSTS FOR CONTEXTUAL LINKING\" section. NEVER invent or fabricate URLs.\n- SEMANTIC RELEVANCE: The link MUST fit the immediate subject matter with 100% semantic coherence. If the article discusses petroleum drilling or pipeline maintenance, only link to related topics (e.g. fluid transport, lubricants, infrastructure). NEVER insert off-topic or nonsensical links.\n- ANCHOR TEXT QUALITY: The anchor text must be naturally woven into the sentence and describe the linked subject accurately (e.g., \"...as detailed in our analysis of <a href=\\\"URL\\\">pipeline integrity protocols</a>, preventive inspections...\"). NEVER use generic anchors like \"click here\", \"this post\", or the bare URL.\n- If the available pool has NO articles or no conceptually relevant article exists, omit the link rather than inserting an incoherent one.\n\n4. BILINGUAL STANDARDS:\n- Generate complete, fully articulated parallel versions in English (contentEN) and Spanish (contentES).\n- Ensure the Spanish translation maintains the exact same HTML paragraph blocks and semantic accuracy.\n\n5. OUTPUT FORMAT & SEO METADATA:\nMANDATORY: Respond ONLY with a valid, parseable JSON object — no explanation, no markdown fences (no ```json). Use this structure exactly:\n{\n  \"titleEN\": \"Refined journalistic headline in English\",\n  \"contentEN\": \"(Full article in English of at least 1500 words following all HTML and linking rules above)\",\n  \"metaTitleEN\": \"SEO title in English (50-60 characters)\",\n  \"metaDescriptionEN\": \"SEO meta description in English (140-160 characters)\",\n  \"slugEN\": \"kebab-case-url-slug-in-english\",\n  \"titleES\": \"Refined journalistic headline in Spanish\",\n  \"contentES\": \"(Full article in Spanish of at least 1500 words following all HTML and linking rules above)\",\n  \"metaTitleES\": \"SEO title in Spanish (50-60 characters)\",\n  \"metaDescriptionES\": \"SEO meta description in Spanish (140-160 characters)\",\n  \"slugES\": \"kebab-case-url-slug-en-espanol\",\n  \"tags\": [\"Tag1 in English\", \"Tag2 in English\", \"Tag3 in English\", \"Tag4 in English\"],\n  \"keywords\": \"keyword1, keyword2, keyword3, keyword4 (STRICTLY in English, even if source input is in Spanish)\",\n  \"imagePrompt\": \"(A detailed, highly visual photographic description of a realistic scene representing the article topic for an editorial corporate magazine cover. Describe subjects, environment, atmosphere, and cinematic lighting in English. Absolutely NO text, letters, or logos.)\"\n}\n\n6. ENGLISH-FIRST SEO PRIORITY:\n- All primary SEO metadata (metaTitleEN, metaDescriptionEN, slugEN, keywords, tags) MUST be generated strictly in English, regardless of the input language."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        149840,
+        3648
+      ],
+      "id": "8a6c0fad-90c9-425d-a66b-d8064382f56a",
+      "name": "AI Agent",
+      "retryOnFail": true,
+      "maxTries": 2,
+      "waitBetweenTries": 5000,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "gpt-4o",
+          "mode": "list",
+          "cachedResultName": "gpt-4o"
+        },
+        "builtInTools": {
+          "codeInterpreter": false
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        149840,
+        3888
+      ],
+      "id": "048ff6e9-b413-45dd-9e91-cf108a60e3d5",
+      "name": "OpenAI Chat Model",
+      "credentials": {
+        "openAiApi": {
+          "id": "Hy6gNWF7dfDepIzV",
+          "name": "HS IA"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const creds = $('Build AI Context').first().json;\nconst aiData = $input.first().json || {};\n\nif (aiData.error) {\n  const errMsg = typeof aiData.error === 'string'\n    ? aiData.error\n    : (aiData.error.message || JSON.stringify(aiData.error));\n  return [{\n    json: {\n      ...creds,\n      aiSuccess: false,\n      aiError: `AI generation failed: ${errMsg}`\n    },\n    pairedItem: { item: 0 }\n  }];\n}\n\nfunction stripMarkdownFences(text) {\n  if (!text || typeof text !== 'string') return '';\n  return text\n    .replace(/^```[a-zA-Z]*\\s*/m, '')\n    .replace(/\\s*```\\s*$/m, '')\n    .trim();\n}\n\nfunction extractText(data) {\n  if (typeof data.output === 'string' && data.output) return data.output;\n  if (data.choices && data.choices[0]?.message?.content) return data.choices[0].message.content;\n  if (Array.isArray(data.output)) {\n    for (const block of data.output) {\n      if (Array.isArray(block.content)) {\n        for (const sub of block.content) {\n          if (sub.type === 'output_text' && sub.text) return sub.text;\n          if (sub.type === 'text' && sub.text) return sub.text;\n          if (typeof sub.text === 'string' && sub.text) return sub.text;\n        }\n      }\n      if (block.type === 'output_text' && block.text) return block.text;\n      if (typeof block.text === 'string' && block.text) return block.text;\n    }\n  }\n  if (data.message?.content) return data.message.content;\n  if (typeof data.text === 'string' && data.text) return data.text;\n  if (typeof data.response === 'string' && data.response) return data.response;\n  return '';\n}\n\nfunction parseJsonSafe(raw) {\n  if (!raw) return null;\n  try {\n    return JSON.parse(raw);\n  } catch (_) {\n    const start = raw.indexOf('{');\n    const end = raw.lastIndexOf('}');\n    if (start !== -1 && end > start) {\n      try {\n        return JSON.parse(raw.slice(start, end + 1));\n      } catch (__) {\n        return null;\n      }\n    }\n    return null;\n  }\n}\n\nfunction extractBlocks(html) {\n  if (!html) return [];\n  const regex = /<(h3|p|li)[^>]*>([\\s\\S]*?)<\\/\\1>/gi;\n  const blocks = [];\n  let match;\n  while ((match = regex.exec(html)) !== null) {\n    const text = match[2].trim();\n    if (text) blocks.push(text);\n  }\n  return blocks;\n}\n\nfunction slugify(text) {\n  if (!text) return '';\n  return text\n    .toString()\n    .toLowerCase()\n    .normalize('NFD').replace(/[\\u0300-\\u036f]/g, '')\n    .replace(/[^a-z0-9]+/g, '-')\n    .replace(/^-+|-+$/g, '')\n    .slice(0, 80);\n}\n\nconst rawText = stripMarkdownFences(extractText(aiData));\nif (!rawText) {\n  return [{\n    json: {\n      ...creds,\n      aiSuccess: false,\n      aiError: 'AI generation returned empty output'\n    },\n    pairedItem: { item: 0 }\n  }];\n}\n\nconst parsed = parseJsonSafe(rawText);\nif (!parsed || typeof parsed !== 'object') {\n  return [{\n    json: {\n      ...creds,\n      aiSuccess: false,\n      aiError: `AI output is not valid JSON (preview: ${rawText.slice(0, 140)})`\n    },\n    pairedItem: { item: 0 }\n  }];\n}\n\nlet titleEN           = String(parsed.titleEN           || '').trim();\nlet contentEN         = String(parsed.contentEN         || '').trim();\nlet titleES           = String(parsed.titleES           || '').trim();\nlet contentES         = String(parsed.contentES         || '').trim();\nlet aiImagePrompt     = String(parsed.imagePrompt       || '').trim();\nlet metaTitleEN       = String(parsed.metaTitleEN       || '').trim();\nlet metaDescriptionEN = String(parsed.metaDescriptionEN || '').trim();\nlet slugEN            = slugify(parsed.slugEN           || '');\nlet metaTitleES       = String(parsed.metaTitleES       || '').trim();\nlet metaDescriptionES = String(parsed.metaDescriptionES || '').trim();\nlet slugES            = slugify(parsed.slugES           || '');\nlet aiTags = [];\nlet metaKeywords = '';\n\nif (Array.isArray(parsed.tags)) {\n  aiTags = parsed.tags.map(t => String(t).trim()).filter(Boolean);\n}\nif (parsed.keywords) {\n  metaKeywords = typeof parsed.keywords === 'string'\n    ? parsed.keywords.trim()\n    : (Array.isArray(parsed.keywords) ? parsed.keywords.join(', ') : '');\n}\n\nconst plainEN = contentEN.replace(/<[^>]*>/g, ' ').replace(/\\s+/g, ' ').trim();\nif (plainEN.length < 200) {\n  return [{\n    json: {\n      ...creds,\n      aiSuccess: false,\n      aiError: `AI contentEN too short or empty (${plainEN.length} chars)`\n    },\n    pairedItem: { item: 0 }\n  }];\n}\n\nif (!titleEN)   titleEN   = creds.tituloLimpio || 'New Post';\nif (!titleES)   titleES   = titleEN;\nif (!contentES) contentES = contentEN;\n\nconst blocksEN = extractBlocks(contentEN);\nconst blocksES = extractBlocks(contentES);\nconst translationsDict = {};\nfor (let i = 0; i < Math.min(blocksEN.length, blocksES.length); i++) {\n  translationsDict[blocksEN[i]] = blocksES[i];\n}\ntranslationsDict['Tags:'] = 'Etiquetas:';\n\nif (!metaTitleEN) metaTitleEN = titleEN.slice(0, 60);\nif (!metaDescriptionEN) {\n  const firstP = blocksEN.find(b => b.length > 30) || plainEN;\n  metaDescriptionEN = firstP.replace(/<[^>]*>/g, '').slice(0, 160).trim();\n}\nif (!slugEN) slugEN = slugify(titleEN);\n\nif (!metaTitleES) metaTitleES = titleES.slice(0, 60);\nif (!metaDescriptionES) {\n  const firstPES = blocksES.find(b => b.length > 30) || titleES;\n  metaDescriptionES = firstPES.replace(/<[^>]*>/g, '').slice(0, 160).trim();\n}\nif (!slugES) slugES = slugify(titleES) || slugEN;\n\nif (!metaKeywords && aiTags.length > 0) {\n  metaKeywords = aiTags.join(', ');\n}\n\nconst tagsHtmlEN = aiTags.length > 0\n  ? `<div class=\"post-tags\" style=\"margin-top: 25px; padding-top: 15px; border-top: 1px solid #e2e8f0;\"><strong style=\"color: #475569; margin-right: 8px;\">Tags:</strong>${aiTags.map(t => `<span style=\"display: inline-block; background: #f1f5f9; color: #334155; padding: 3px 8px; border-radius: 4px; font-size: 12px; margin: 2px 4px; font-weight: 500;\">#${t}</span>`).join(' ')}</div>`\n  : '';\n\nconst fullContentEN = (contentEN + (tagsHtmlEN ? '\\n' + tagsHtmlEN : '')).trim();\n\nreturn [{\n  json: {\n    ...creds,\n    aiSuccess: true,\n    tituloOriginal: creds.tituloOriginal || creds.tituloLimpio || titleEN,\n    tituloLimpio: titleEN,\n    tituloEN: titleEN,\n    contenidoEN: fullContentEN,\n    contenidoHtml: fullContentEN,\n    tituloES: titleES,\n    contenidoES: contentES,\n    translationsDict,\n    aiImagePrompt,\n    aiTags,\n    metaTitleEN: metaTitleEN.slice(0, 60),\n    metaDescriptionEN: metaDescriptionEN.slice(0, 160),\n    slugEN,\n    metaTitleES: metaTitleES.slice(0, 60),\n    metaDescriptionES: metaDescriptionES.slice(0, 160),\n    slugES,\n    metaKeywords: metaKeywords || '',\n    blogIdDinamico: creds.blogIdDinamico || 1,\n    esLangDinamico: creds.esLangDinamico || 'es_ES'\n  },\n  pairedItem: { item: 0 }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        150112,
+        3648
+      ],
+      "id": "6796c838-30d0-40d3-8d1c-e3893217f985",
+      "name": "Parse AI Output"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "cond-ai-ok",
+              "leftValue": "={{ $json.aiSuccess }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        150336,
+        3648
+      ],
+      "id": "6779522a-0620-4478-8fb7-752709072e4f",
+      "name": "AI Succeeded?"
+    },
+    {
+      "parameters": {
+        "jsCode": "const item = $('Parse AI Output').first().json;\nreturn [{\n  json: {\n    log_id: item.log_id || null,\n    callback_url: item.callback_url || '',\n    callback_token: item.callback_token || '',\n    instance_code: item.instanceId,\n    instance_name: item.empresaDetectada,\n    status: 'failed',\n    post_id: null,\n    post_url: '',\n    error: item.aiError || 'AI generation failed'\n  },\n  pairedItem: { item: 0 }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        150576,
+        3888
+      ],
+      "id": "fe1ea64c-4b5f-48c9-9f23-ba97479e08b0",
+      "name": "Build Failed AI Result"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $json.odooUrlDinamica }}/jsonrpc",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ { jsonrpc: '2.0', method: 'call', params: { service: 'object', method: 'execute_kw', args: [$json.odooDbDinamica, $json.odooUidDinamico, $json.odooApiKeyDinamica, 'blog.post', 'create', [{ name: $json.tituloEN || $json.tituloLimpio || 'New Post', content: $json.contenidoEN || $json.contenidoHtml, blog_id: $json.blogIdDinamico || 1, author_id: false, is_published: true, website_published: true, tag_ids: ($json.odooTagIds && $json.odooTagIds.length > 0) ? [[6, 0, $json.odooTagIds]] : [], website_meta_title: $json.metaTitleEN || $json.tituloEN || $json.tituloLimpio || 'New Post', website_meta_description: $json.metaDescriptionEN || '', website_meta_keywords: $json.metaKeywords || '', seo_name: $json.slugEN || '' }], { context: { lang: 'en_US' } }] }, id: 1 } }}",
+        "options": {
+          "redirect": {},
+          "timeout": 30000
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        150576,
+        3648
+      ],
+      "id": "e8d4b3dd-90dc-4d7d-b298-cb980ceba422",
+      "name": "Create Blog Post (EN)",
+      "alwaysOutputData": true,
+      "continueOnFail": true
+    },
+    {
+      "parameters": {
+        "jsCode": "const depurado = $('Parse AI Output').first().json;\nconst res = $input.first().json || {};\nconst postId = typeof res.result === 'number' ? res.result : null;\n\nif (!postId) {\n  const errDetail = res.error\n    ? (typeof res.error === 'string' ? res.error : JSON.stringify(res.error))\n    : JSON.stringify(res);\n  return [{\n    json: {\n      ...depurado,\n      createSuccess: false,\n      createError: `Failed to create blog.post in Odoo: ${errDetail}`,\n      postId: null,\n      postUrl: ''\n    },\n    pairedItem: { item: 0 }\n  }];\n}\n\nconst baseUrl = (depurado.odooUrlDinamica || '').replace(/\\/+$/, '');\nconst blogId = depurado.blogIdDinamico || 1;\nconst postUrl = `${baseUrl}/blog/${blogId}/${postId}`;\n\nreturn [{\n  json: {\n    ...depurado,\n    createSuccess: true,\n    createError: '',\n    postId,\n    postUrl,\n    odooCreateResponse: res\n  },\n  pairedItem: { item: 0 }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        150800,
+        3648
+      ],
+      "id": "bed0af4e-1220-4987-99db-0db01cfb5117",
+      "name": "Extract Created Post ID"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "cond-post-created",
+              "leftValue": "={{ $json.createSuccess }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        151024,
+        3648
+      ],
+      "id": "4491959b-df9f-4d12-a568-fd66b3dce714",
+      "name": "Post Created?"
+    },
+    {
+      "parameters": {
+        "jsCode": "const item = $('Extract Created Post ID').first().json;\nreturn [{\n  json: {\n    log_id: item.log_id || null,\n    callback_url: item.callback_url || '',\n    callback_token: item.callback_token || '',\n    instance_code: item.instanceId,\n    instance_name: item.empresaDetectada,\n    status: 'failed',\n    post_id: null,\n    post_url: '',\n    error: item.createError || 'Failed to create blog.post in Odoo'\n  },\n  pairedItem: { item: 0 }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        151264,
+        3888
+      ],
+      "id": "e27c2006-7ca2-4a35-ac62-55d0d7d1801c",
+      "name": "Build Failed Create Result"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.cloudflare.com/client/v4/accounts/<CLOUDFLARE_ACCOUNT_ID>/ai/run/@cf/black-forest-labs/flux-1-schnell",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "Bearer <REDACTED>"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ { prompt: $json.aiImagePrompt || ($json.tituloEN + ', corporate editorial photography, cinematic lighting, no text'), steps: 4 } }}",
+        "options": {
+          "timeout": 60000
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        151264,
+        3648
+      ],
+      "id": "57d5b310-0fcc-4c69-b01c-edcce9cacf61",
+      "name": "Generate Cover Image (Flux)",
+      "alwaysOutputData": true,
+      "continueOnFail": true
+    },
+    {
+      "parameters": {
+        "jsCode": "const post = $('Extract Created Post ID').first().json;\nconst imgItem = $input.first().json || {};\nconst rawImg = imgItem?.result?.image || imgItem?.image || '';\nconst coverBase64 = typeof rawImg === 'string'\n  ? rawImg.replace(/^data:image\\/[a-zA-Z+]+;base64,/, '').trim()\n  : '';\n\nconst slug = post.slugEN || `post-${post.postId || 'cover'}`;\nconst attachmentName = `${slug}-${post.postId || 'cover'}.png`;\n\nreturn [{\n  json: {\n    ...post,\n    coverBase64,\n    attachmentName,\n    hasCover: coverBase64.length > 100\n  },\n  pairedItem: { item: 0 }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        151472,
+        3648
+      ],
+      "id": "54110050-2f40-45b4-bf31-a3f49a4769c5",
+      "name": "Prepare Cover Image"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "cond-has-cover",
+              "leftValue": "={{ $json.hasCover }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        151696,
+        3648
+      ],
+      "id": "7371e4f6-0826-45fd-b093-0cf0723b8136",
+      "name": "Has Cover?"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $json.odooUrlDinamica }}/jsonrpc",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ { jsonrpc: '2.0', method: 'call', params: { service: 'object', method: 'execute_kw', args: [$json.odooDbDinamica, $json.odooUidDinamico, $json.odooApiKeyDinamica, 'ir.attachment', 'create', [{ name: $json.attachmentName, type: 'binary', datas: $json.coverBase64, res_model: 'blog.post', res_id: $json.postId, mimetype: 'image/png', public: true }]] }, id: 4 } }}",
+        "options": {
+          "redirect": {},
+          "timeout": 30000
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        151920,
+        3552
+      ],
+      "id": "58b733e5-f740-402d-acbc-557a8a0f94bf",
+      "name": "Upload Cover Attachment",
+      "alwaysOutputData": true,
+      "continueOnFail": true
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('Extract Created Post ID').first().json.odooUrlDinamica }}/jsonrpc",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ $json.result && typeof $json.result === 'number' ? { jsonrpc: '2.0', method: 'call', params: { service: 'object', method: 'execute_kw', args: [$('Extract Created Post ID').first().json.odooDbDinamica, $('Extract Created Post ID').first().json.odooUidDinamico, $('Extract Created Post ID').first().json.odooApiKeyDinamica, 'blog.post', 'write', [[$('Extract Created Post ID').first().json.postId], { cover_properties: JSON.stringify({ 'background-image': `url('/web/image/${$json.result}')`, background_color_class: 'o_cc3 o_cc', background_color_style: '', opacity: '0.4', resize_class: 'o_record_has_cover o_half_screen_height', text_align_class: '' }) }]] }, id: 5 } : { jsonrpc: '2.0', method: 'call', params: { service: 'object', method: 'execute_kw', args: [$('Extract Created Post ID').first().json.odooDbDinamica, $('Extract Created Post ID').first().json.odooUidDinamico, $('Extract Created Post ID').first().json.odooApiKeyDinamica, 'blog.post', 'read', [[$('Extract Created Post ID').first().json.postId], ['id']]] }, id: 5 } }}",
+        "options": {
+          "redirect": {},
+          "timeout": 30000
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        152144,
+        3552
+      ],
+      "id": "fc12705e-a256-40d8-a934-684359a3e9f2",
+      "name": "Assign Cover to Blog Post",
+      "alwaysOutputData": true,
+      "continueOnFail": true
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('Extract Created Post ID').first().json.odooUrlDinamica }}/jsonrpc",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ { jsonrpc: '2.0', method: 'call', params: { service: 'object', method: 'execute_kw', args: [$('Extract Created Post ID').first().json.odooDbDinamica, $('Extract Created Post ID').first().json.odooUidDinamico, $('Extract Created Post ID').first().json.odooApiKeyDinamica, 'blog.post', 'write', [[$('Extract Created Post ID').first().json.postId], { name: $('Extract Created Post ID').first().json.tituloES, website_meta_title: $('Extract Created Post ID').first().json.metaTitleEN, website_meta_description: $('Extract Created Post ID').first().json.metaDescriptionEN, website_meta_keywords: $('Extract Created Post ID').first().json.metaKeywords, seo_name: $('Extract Created Post ID').first().json.slugEN, is_published: true, website_published: true }], { context: { lang: $('Extract Created Post ID').first().json.esLangDinamico || 'es_ES' } }] }, id: 2 } }}",
+        "options": {
+          "redirect": {},
+          "timeout": 30000
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        152352,
+        3648
+      ],
+      "id": "a417e259-9e88-4c9d-b9ac-41c472391d75",
+      "name": "Translate Title & SEO (ES)",
+      "alwaysOutputData": true,
+      "continueOnFail": true
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('Extract Created Post ID').first().json.odooUrlDinamica }}/jsonrpc",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ { jsonrpc: '2.0', method: 'call', params: { service: 'object', method: 'execute_kw', args: [$('Extract Created Post ID').first().json.odooDbDinamica, $('Extract Created Post ID').first().json.odooUidDinamico, $('Extract Created Post ID').first().json.odooApiKeyDinamica, 'blog.post', 'update_field_translations', [[$('Extract Created Post ID').first().json.postId], 'content', { [$('Extract Created Post ID').first().json.esLangDinamico || 'es_ES']: $('Extract Created Post ID').first().json.translationsDict }]] }, id: 3 } }}",
+        "options": {
+          "redirect": {},
+          "timeout": 30000
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        152576,
+        3648
+      ],
+      "id": "5a2faf4b-7da1-4ada-a276-1019f91abd21",
+      "name": "Translate Body (ES)",
+      "alwaysOutputData": true,
+      "continueOnFail": true
+    },
+    {
+      "parameters": {
+        "tableId": "blog_blacklist",
+        "fieldsUi": {
+          "fieldValues": [
+            {
+              "fieldId": "titulo",
+              "fieldValue": "={{ $('Extract Created Post ID').first().json.tituloOriginal || $('Parse AI Output').first().json.tituloOriginal }}"
+            },
+            {
+              "fieldId": "empresa",
+              "fieldValue": "={{ $('Extract Created Post ID').first().json.empresaDetectada || $('Parse AI Output').first().json.empresaDetectada }}"
+            },
+            {
+              "fieldId": "instance_code",
+              "fieldValue": "={{ $('Extract Created Post ID').first().json.instanceId || $('Parse AI Output').first().json.instanceId }}"
+            },
+            {
+              "fieldId": "post_id",
+              "fieldValue": "={{ $('Extract Created Post ID').first().json.postId }}"
+            },
+            {
+              "fieldId": "post_url",
+              "fieldValue": "={{ $('Extract Created Post ID').first().json.postUrl }}"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [
+        152800,
+        3648
+      ],
+      "id": "d6795450-0a98-4802-9e89-dec5cc2eb943",
+      "name": "Insert Blacklist Row (Supabase)",
+      "alwaysOutputData": true,
+      "credentials": {
+        "supabaseApi": {
+          "id": "WaBhOyfKZG3v9HQk",
+          "name": "alexi supabase"
+        }
+      },
+      "continueOnFail": true
+    },
+    {
+      "parameters": {
+        "jsCode": "const post = $('Extract Created Post ID').first().json;\nreturn [{\n  json: {\n    log_id: post.log_id || null,\n    callback_url: post.callback_url || '',\n    callback_token: post.callback_token || '',\n    instance_code: post.instanceId,\n    instance_name: post.empresaDetectada,\n    status: 'success',\n    post_id: post.postId,\n    post_url: post.postUrl,\n    error: ''\n  },\n  pairedItem: { item: 0 }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        153024,
+        3648
+      ],
+      "id": "d93a7b82-124d-4577-956d-9aa3c8a0f367",
+      "name": "Build Success Result"
+    },
+    {
+      "parameters": {
+        "jsCode": "const items = $input.all().map(i => i.json || {});\nconst first = items[0] || {};\n\nconst successCount = items.filter(r => r.status === 'success').length;\nconst skippedCount = items.filter(r => r.status === 'skipped').length;\nconst failedCount = items.filter(r => r.status === 'failed').length;\n\nlet overallStatus = 'completed';\nif (failedCount > 0 && successCount > 0) {\n  overallStatus = 'partial';\n} else if (failedCount > 0 && successCount === 0) {\n  overallStatus = 'failed';\n}\n\nconst summaryMsg = `Processed ${items.length} instance(s): ${successCount} created (published), ${skippedCount} skipped, ${failedCount} failed.`;\n\nreturn [{\n  json: {\n    log_id: first.log_id || null,\n    callback_url: first.callback_url || '',\n    callback_token: first.callback_token || '',\n    status: overallStatus,\n    message: summaryMsg,\n    results: items.map(r => ({\n      instance_code: r.instance_code,\n      instance_name: r.instance_name,\n      status: r.status,\n      post_id: r.post_id,\n      post_url: r.post_url,\n      error: r.error\n    }))\n  },\n  pairedItem: { item: 0 }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        149152,
+        3440
+      ],
+      "id": "2878ba12-b3fd-452f-8d09-efa3c4e7cbe4",
+      "name": "Summarize Execution Results"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "cond-has-callback-url",
+              "leftValue": "={{ $json.callback_url }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        149392,
+        3440
+      ],
+      "id": "87ac309d-44d1-4f0d-ad97-ceb03e7bf47f",
+      "name": "Has Callback URL?"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $json.callback_url }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "name": "X-Blog-Hub-Token",
+              "value": "={{ $json.callback_token }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ { log_id: $json.log_id, status: $json.status, message: $json.message, results: $json.results } }}",
+        "options": {
+          "timeout": 20000
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        149632,
+        3440
+      ],
+      "id": "78406c28-db37-4095-b44d-702bd173cd9c",
+      "name": "Send Callback to Odoo",
+      "alwaysOutputData": true,
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 3000,
+      "continueOnFail": true
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Webhook Trigger": {
+      "main": [
+        [
+          {
+            "node": "Validate Webhook Payload",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validate Webhook Payload": {
+      "main": [
+        [
+          {
+            "node": "Is Payload Valid?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Is Payload Valid?": {
+      "main": [
+        [
+          {
+            "node": "Respond Accepted (200)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Respond Error (400)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Respond Accepted (200)": {
+      "main": [
+        [
+          {
+            "node": "Resolve Instances by ID",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Resolve Instances by ID": {
+      "main": [
+        [
+          {
+            "node": "Read Blacklist (Supabase)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read Blacklist (Supabase)": {
+      "main": [
+        [
+          {
+            "node": "Check Blacklist & Deduplicate",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check Blacklist & Deduplicate": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Instances",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Loop Over Instances": {
+      "main": [
+        [
+          {
+            "node": "Summarize Execution Results",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Should Process Instance?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Should Process Instance?": {
+      "main": [
+        [
+          {
+            "node": "Fetch Existing Blogs",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Build Skipped Result",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Skipped Result": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Instances",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch Existing Blogs": {
+      "main": [
+        [
+          {
+            "node": "Build AI Context",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build AI Context": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Parse AI Output",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parse AI Output": {
+      "main": [
+        [
+          {
+            "node": "AI Succeeded?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Succeeded?": {
+      "main": [
+        [
+          {
+            "node": "Create Blog Post (EN)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Build Failed AI Result",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Failed AI Result": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Instances",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create Blog Post (EN)": {
+      "main": [
+        [
+          {
+            "node": "Extract Created Post ID",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract Created Post ID": {
+      "main": [
+        [
+          {
+            "node": "Post Created?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Post Created?": {
+      "main": [
+        [
+          {
+            "node": "Generate Cover Image (Flux)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Build Failed Create Result",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Failed Create Result": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Instances",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Generate Cover Image (Flux)": {
+      "main": [
+        [
+          {
+            "node": "Prepare Cover Image",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare Cover Image": {
+      "main": [
+        [
+          {
+            "node": "Has Cover?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Has Cover?": {
+      "main": [
+        [
+          {
+            "node": "Upload Cover Attachment",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Translate Title & SEO (ES)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Upload Cover Attachment": {
+      "main": [
+        [
+          {
+            "node": "Assign Cover to Blog Post",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Assign Cover to Blog Post": {
+      "main": [
+        [
+          {
+            "node": "Translate Title & SEO (ES)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Translate Title & SEO (ES)": {
+      "main": [
+        [
+          {
+            "node": "Translate Body (ES)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Translate Body (ES)": {
+      "main": [
+        [
+          {
+            "node": "Insert Blacklist Row (Supabase)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Insert Blacklist Row (Supabase)": {
+      "main": [
+        [
+          {
+            "node": "Build Success Result",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Success Result": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Instances",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Summarize Execution Results": {
+      "main": [
+        [
+          {
+            "node": "Has Callback URL?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Has Callback URL?": {
+      "main": [
+        [
+          {
+            "node": "Send Callback to Odoo",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "58c99f32-8d8d-43e0-b1f6-df6ed843fbd8",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "5ffb436920b459f2742343878e5dd2af8832b32ebe7afcd5ee3525a2156d0fa1"
+  },
+  "id": "zz17wjQhZLHYRlBR",
+  "tags": [
+    {
+      "updatedAt": "2026-09-30T19:32:24.128Z",
+      "createdAt": "2026-09-30T19:32:24.128Z",
+      "id": "6rWCpvexBm7NzMp8",
+      "name": "Alexi"
+    }
+  ]
+}

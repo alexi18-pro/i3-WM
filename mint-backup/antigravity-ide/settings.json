@@ -1,0 +1,7 @@
+{
+    "python.languageServer": "Default",
+    "explorer.confirmDelete": false,
+    "python.createEnvironment.trigger": "off",
+    "git.confirmSync": false,
+    "git.autofetch": true
+}

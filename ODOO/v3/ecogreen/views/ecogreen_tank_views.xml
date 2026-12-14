@@ -1,0 +1,132 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+
+  <!-- SERVER ACTION: sincroniza tanques y deja solo los de la API -->
+  <record id="ir_actions_server_fetch_all_tanks" model="ir.actions.server">
+    <field name="name">Fetch Tanks (sync)</field>
+    <field name="model_id" ref="model_ecogreen_tank"/>
+    <field name="state">code</field>
+    <!-- Hace que aparezca como botón GLOBAL en el menú Acciones de la vista LIST -->
+    <field name="binding_model_id" ref="model_ecogreen_tank"/>
+    <field name="binding_view_types">list</field>
+    <field name="code">
+# -*- coding: utf-8 -*-
+conf = env['ecogreen.api_config'].sudo().search([], limit=1)
+if not conf:
+    result = {
+        'type': 'ir.actions.client',
+        'tag': 'display_notification',
+        'params': {'title': "Ecogreen", 'message': "No existe configuración. Ve a EcoGreen → Configuration.", 'type': 'warning', 'sticky': False}
+    }
+else:
+    data = conf._do_request()
+    tanklist = (data or {}).get('TankList') or []
+
+    Tank = env['ecogreen.tank'].sudo()
+    esns = set()
+
+    for t in tanklist:
+        esn = (t.get('ESN') or '').strip()
+        if not esn:
+            continue
+        esns.add(esn)
+
+        vals = {
+            "name": t.get("TankID") or esn or "Tank",
+            "esn": esn,
+            "product": t.get("product") or "",
+            "latitude": t.get("latitude") or 0.0,
+            "longitude": t.get("longitude") or 0.0,
+            "capacity": t.get("Capacity") or 0.0,
+            "qty_in_tank": t.get("QuantityInTank") or 0.0,
+            "percent_full": t.get("PercentFull") or 0.0,
+            "reading_inches": t.get("ReadingInches") or 0.0,
+            "avg_daily_usage": t.get("avg_daily_usage") or 0.0,
+            "battery": t.get("battery") or 0.0,
+            "last_drop_percent": t.get("last_drop_percent") or 0.0,
+            "days_to_empty": t.get("days_to_empty") or 0.0,
+            "reading_date": conf._norm_dt(t.get("ReadingDate")),
+            "imported_date": conf._norm_dt(t.get("ImportedDate")),
+        }
+
+        tank = Tank.search([('esn', '=', esn)], limit=1)
+        if tank:
+            tank.write(vals)
+        else:
+            Tank.create(vals)
+
+    # Elimina tanques locales que no vengan en la API
+    if esns:
+        to_remove = Tank.search([('esn', 'not in', list(esns))])
+        if to_remove:
+            to_remove.unlink()
+
+    result = {
+        'type': 'ir.actions.client',
+        'tag': 'display_notification',
+        'params': {'title': "Ecogreen", 'message': "Sincronización completada. Tanques actualizados.", 'type': 'success', 'sticky': False}
+    }
+    </field>
+  </record>
+
+  <!-- Acción de ventana (tu lista/form de tanques) -->
+  <record id="action_ecogreen_tank" model="ir.actions.act_window">
+    <field name="name">Ecogreen Tanks</field>
+    <field name="res_model">ecogreen.tank</field>
+    <field name="view_mode">list,form</field>
+  </record>
+
+  <!-- SEARCH VIEW -->
+  <record id="view_ecogreen_tank_search" model="ir.ui.view">
+    <field name="name">ecogreen.tank.search</field>
+    <field name="model">ecogreen.tank</field>
+    <field name="arch" type="xml">
+      <search string="Search Tanks">
+        <field name="name"/>
+        <field name="esn"/>
+        <field name="product"/>
+        <filter string="Below 30%" name="below_30" domain="[('percent_full','&lt;',30)]"/>
+        <filter string="Empty in ≤ 7 days" name="empty_week" domain="[('days_to_empty','&lt;=',7)]"/>
+        <filter string="Low Battery" name="low_battery" domain="[('battery','&lt;',5000)]"/>
+        <group expand="0" string="Group By">
+          <filter string="Product" name="grp_product" context="{'group_by':'product'}"/>
+          <filter string="Reading Date" name="grp_reading" context="{'group_by':'reading_date'}"/>
+        </group>
+      </search>
+    </field>
+  </record>
+
+  <!-- LIST VIEW (sin botón por fila) -->
+  <record id="view_ecogreen_tank_list" model="ir.ui.view">
+    <field name="name">ecogreen.tank.list</field>
+    <field name="model">ecogreen.tank</field>
+    <field name="arch" type="xml">
+      <list string="Ecogreen Tanks" create="false" default_order="name">
+        <field name="name"/>
+        <field name="esn"/>
+        <field name="product"/>
+        <field name="capacity"/>
+        <field name="qty_in_tank"/>
+        <field name="percent_full"/>
+        <field name="reading_inches"/>
+        <field name="reading_date"/>
+        <field name="imported_date"/>
+        <field name="avg_daily_usage"/>
+        <field name="days_to_empty"/>
+        <field name="battery"/>
+        <field name="last_drop_percent"/>
+        <field name="latitude"/>
+        <field name="longitude"/>
+      </list>
+    </field>
+  </record>
+
+  <!-- MENÚ -->
+  <menuitem id="menu_ecogreen_root" name="EcoGreen" sequence="1"/>
+  <menuitem id="menu_ecogreen_tanks"
+            name="Tanks"
+            parent="menu_ecogreen_root"
+            action="action_ecogreen_tank"
+            sequence="20"/>
+
+</odoo>

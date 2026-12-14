@@ -1,0 +1,5 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_ecogreen_settings,access.ecogreen.settings,base.model_res_config_settings,base.group_system,1,1,1,1
+access_ecogreen_api_config,access ecogreen.api_config,model_ecogreen_api_config,base.group_system,1,1,1,1
+access_ecogreen_tank,access ecogreen.tank,model_ecogreen_tank,base.group_system,1,1,1,1
+access_ecogreen_tank_reading,access ecogreen.tank.reading,model_ecogreen_tank_reading,base.group_system,1,1,1,1

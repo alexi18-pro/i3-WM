@@ -1,0 +1,38 @@
+<?xml version="1.0"?>
+<odoo>
+    <record id="view_argus_code_category_tree" model="ir.ui.view">
+        <field name="name">argus.code.category.tree</field>
+        <field name="model">argus.code.category</field>
+        <field name="arch" type="xml">
+              <list create="false" edit="false">
+                <field name="name"/>
+                <field name="description"/>
+                <field name="full_relation"/>
+                <field name="parent_id"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_argus_code_category_form" model="ir.ui.view">
+        <field name="name">argus.code.category.form</field>
+        <field name="model">argus.code.category</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <group>
+                        <field name="name"/>
+                        <field name="description"/>
+                        <field name="parent_id"/>
+                        <field name="full_relation" readonly="1"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_argus_code_category" model="ir.actions.act_window">
+        <field name="name">Mapeos Código-Categoría</field>
+        <field name="res_model">argus.code.category</field>
+        <field name="view_mode">tree,form</field>
+    </record>
+</odoo>

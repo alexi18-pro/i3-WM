@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+  <!-- ==================== PROJECT: LIST VIEW ==================== -->
+  <record id="view_fueltrack_project_list" model="ir.ui.view">
+    <field name="name">fueltrack.project.list</field>
+    <field name="model">fueltrack.project</field>
+    <field name="arch" type="xml">
+      <list string="FuelTrack Projects">
+        <field name="name"/>
+        <field name="full_name" optional="hide"/>
+        <field name="ftrack_id"/>
+        <field name="status" decoration-success="status == 'Active'"
+               decoration-muted="status != 'Active'" widget="badge"/>
+        <field name="start_date"/>
+        <field name="end_date"/>
+        <field name="product_count" string="# Products"/>
+        <field name="active" optional="hide"/>
+      </list>
+    </field>
+  </record>
+
+  <!-- ==================== PROJECT: FORM VIEW ==================== -->
+  <record id="view_fueltrack_project_form" model="ir.ui.view">
+    <field name="name">fueltrack.project.form</field>
+    <field name="model">fueltrack.project</field>
+    <field name="arch" type="xml">
+      <form string="FuelTrack Project">
+        <sheet>
+          <div class="oe_title">
+            <h1>
+              <field name="name" readonly="1"/>
+            </h1>
+            <h3>
+              <field name="full_name" readonly="1"/>
+            </h3>
+          </div>
+
+          <group>
+            <group string="Information">
+              <field name="ftrack_id" readonly="1"/>
+              <field name="status" readonly="1"/>
+              <field name="start_date" readonly="1"/>
+              <field name="end_date" readonly="1"/>
+            </group>
+            <group string="Stats">
+              <field name="product_count" readonly="1"/>
+              <field name="active"/>
+            </group>
+          </group>
+
+          <group string="Description" invisible="not description">
+            <field name="description" readonly="1" nolabel="1" colspan="2"/>
+          </group>
+
+          <notebook>
+            <page string="Products" name="products">
+              <field name="product_ids" readonly="1">
+                <list>
+                  <field name="name"/>
+                  <field name="asset_type"/>
+                  <field name="status"/>
+                  <field name="parent_name"/>
+                  <field name="imported_at"/>
+                </list>
+              </field>
+            </page>
+          </notebook>
+        </sheet>
+      </form>
+    </field>
+  </record>
+
+  <!-- ==================== PROJECT: SEARCH VIEW ==================== -->
+  <record id="view_fueltrack_project_search" model="ir.ui.view">
+    <field name="name">fueltrack.project.search</field>
+    <field name="model">fueltrack.project</field>
+    <field name="arch" type="xml">
+      <search>
+        <field name="name" string="Project Name"/>
+        <field name="ftrack_id" string="FuelTrack ID"/>
+        <field name="status"/>
+        <filter string="Active Status" name="active_status"
+                domain="[('status', '=', 'Active')]"/>
+        <filter string="Group by Status" name="group_status"
+                context="{'group_by': 'status'}"/>
+      </search>
+    </field>
+  </record>
+
+</odoo>

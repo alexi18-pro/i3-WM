@@ -1,0 +1,129 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+  <!-- ==================== PRICE: LIST VIEW ==================== -->
+  <record id="view_fueltrack_price_list" model="ir.ui.view">
+    <field name="name">fueltrack.price.list</field>
+    <field name="model">fueltrack.price</field>
+    <field name="arch" type="xml">
+      <list string="Commodity Prices">
+        <field name="ticker"/>
+        <field name="name"/>
+        <field name="category" widget="badge"/>
+        <field name="subcategory" optional="hide"/>
+        <field name="price" widget="float" options="{'digits': [12, 4]}"/>
+        <field name="change_pct" widget="float"
+               decoration-success="change_pct &gt; 0"
+               decoration-danger="change_pct &lt; 0"/>
+        <field name="direction" widget="badge"
+               decoration-success="direction == 'up'"
+               decoration-danger="direction == 'down'"
+               decoration-muted="direction == 'flat'"/>
+        <field name="unit"/>
+        <field name="source" optional="hide"/>
+        <field name="api_updated_at" optional="hide"/>
+        <field name="last_sync" optional="hide"/>
+        <field name="active" optional="hide"/>
+      </list>
+    </field>
+  </record>
+
+  <!-- ==================== PRICE: FORM VIEW ==================== -->
+  <record id="view_fueltrack_price_form" model="ir.ui.view">
+    <field name="name">fueltrack.price.form</field>
+    <field name="model">fueltrack.price</field>
+    <field name="arch" type="xml">
+      <form string="Commodity Price" create="false">
+        <sheet>
+          <div class="oe_title">
+            <h1>
+              <field name="name" readonly="1"/>
+            </h1>
+          </div>
+
+          <group>
+            <group string="Commodity Info">
+              <field name="ticker" readonly="1"/>
+              <field name="category" readonly="1"/>
+              <field name="subcategory" readonly="1"/>
+              <field name="unit" readonly="1"/>
+              <field name="source" readonly="1"/>
+            </group>
+            <group string="Price Data">
+              <field name="price" readonly="1"/>
+              <field name="change_pct" readonly="1"/>
+              <field name="direction" readonly="1"/>
+            </group>
+          </group>
+
+          <group string="Sync Info">
+            <group>
+              <field name="api_updated_at" readonly="1"/>
+              <field name="last_sync" readonly="1"/>
+            </group>
+            <group>
+              <field name="active"/>
+            </group>
+          </group>
+        </sheet>
+      </form>
+    </field>
+  </record>
+
+  <!-- ==================== PRICE: SEARCH VIEW ==================== -->
+  <record id="view_fueltrack_price_search" model="ir.ui.view">
+    <field name="name">fueltrack.price.search</field>
+    <field name="model">fueltrack.price</field>
+    <field name="arch" type="xml">
+      <search>
+        <field name="name" string="Name"/>
+        <field name="ticker" string="Ticker"/>
+        <field name="category"/>
+        <field name="subcategory"/>
+        <filter string="Crude" name="cat_crude"
+                domain="[('category', '=', 'Crude')]"/>
+        <filter string="Products" name="cat_products"
+                domain="[('category', '=', 'Products')]"/>
+        <filter string="Macro" name="cat_macro"
+                domain="[('category', '=', 'Macro')]"/>
+        <filter string="Natural gas" name="cat_gas"
+                domain="[('category', '=', 'Natural gas')]"/>
+        <filter string="Metals" name="cat_metals"
+                domain="[('category', '=', 'Metals')]"/>
+        <separator/>
+        <filter string="Retail" name="sub_retail"
+                domain="[('subcategory', 'ilike', 'Retail')]"/>
+        <filter string="Wholesale" name="sub_wholesale"
+                domain="[('subcategory', 'ilike', 'Wholesale')]"/>
+        <separator/>
+        <filter string="Yahoo Finance" name="source_yahoo"
+                domain="[('source', '=', 'Yahoo')]"/>
+        <filter string="EIA" name="source_eia"
+                domain="[('source', 'ilike', 'EIA')]"/>
+        <filter string="FRED" name="source_fred"
+                domain="[('source', '=', 'FRED')]"/>
+        <filter string="OilPrice" name="source_oilprice"
+                domain="[('source', 'ilike', 'OilPrice')]"/>
+        <filter string="OTC" name="source_otc"
+                domain="[('source', 'ilike', 'OTC')]"/>
+        <separator/>
+        <filter string="Price Up" name="up"
+                domain="[('direction', '=', 'up')]"/>
+        <filter string="Price Down" name="down"
+                domain="[('direction', '=', 'down')]"/>
+        <separator/>
+        <!-- Mostrar archivados — detecta registros silenciados por la constraint unique(ticker) -->
+        <filter string="Archived" name="inactive"
+                domain="[('active', '=', False)]"/>
+        <separator/>
+        <filter string="Group by Category" name="group_category"
+                context="{'group_by': 'category'}"/>
+        <filter string="Group by Source" name="group_source"
+                context="{'group_by': 'source'}"/>
+        <filter string="Group by Direction" name="group_direction"
+                context="{'group_by': 'direction'}"/>
+      </search>
+    </field>
+  </record>
+
+</odoo>

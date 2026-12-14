@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="seq_hso_gas_receipt" model="ir.sequence">
+        <field name="name">Gas Receipt</field>
+        <field name="code">hso.gas.receipt</field>
+        <field name="prefix">GR/</field>
+        <field name="padding">5</field>
+        <field name="company_id" eval="False"/>
+    </record>
+</odoo>

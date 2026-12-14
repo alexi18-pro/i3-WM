@@ -1,0 +1,101 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="fuel_management.FuelDashboard" owl="1">
+        <div class="o_action_manager">
+            <div class="fuel-dashboard-container">
+                <div class="dashboard-header" style="display: flex; justify-content: space-between; align-items: center;">
+                    <div>
+                        <h1>Fuel Station Dashboard</h1>
+                        <p>Overview of Sales, Volume, and Costs</p>
+                    </div>
+                    <div>
+                        <button class="btn btn-primary" style="background-color: #3b82f6; border-color: #3b82f6; border-radius: 6px; padding: 0.5rem 1rem; color: white; cursor: pointer;" t-on-click="openShiftSalesPivot">
+                            <i class="fa fa-table" style="margin-right: 0.5rem;"></i>Full Shift Sales Table
+                        </button>
+                    </div>
+                </div>
+
+                <div class="kpi-row">
+                    <div class="kpi-card">
+                        <span class="kpi-title">Total Sales</span>
+                        <span class="kpi-value"><t t-esc="state.kpi.total_sales"/></span>
+                        <span class="kpi-subtitle">Today</span>
+                    </div>
+                    <div class="kpi-card">
+                        <span class="kpi-title">Volume Dispensed</span>
+                        <span class="kpi-value"><t t-esc="state.kpi.total_volume"/></span>
+                        <span class="kpi-subtitle">Liters Today</span>
+                    </div>
+                    <div class="kpi-card">
+                        <span class="kpi-title">Landed Costs</span>
+                        <span class="kpi-value"><t t-esc="state.kpi.total_costs"/></span>
+                        <span class="kpi-subtitle negative">Recent Purchases</span>
+                    </div>
+                    <div class="kpi-card">
+                        <span class="kpi-title">Active Shifts</span>
+                        <span class="kpi-value"><t t-esc="state.kpi.active_shifts"/></span>
+                        <span class="kpi-subtitle">Currently Open</span>
+                    </div>
+                </div>
+
+                <div class="charts-row">
+                    <div class="dashboard-card">
+                        <div class="card-header">Sales Trend (Last 7 Days)</div>
+                        <div class="chart-container">
+                            <canvas t-ref="salesChart"></canvas>
+                        </div>
+                    </div>
+                    <div class="dashboard-card">
+                        <div class="card-header">Top Selling Fuel</div>
+                        <div class="chart-container">
+                            <canvas t-ref="fuelPieChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="charts-row">
+                    <div class="dashboard-card" style="grid-column: 1 / -1;">
+                        <div class="card-header" style="display: flex; justify-content: space-between; align-items: center;">
+                            <span>Recent Settlements (Commissions)</span>
+                            <button class="btn btn-sm btn-secondary" style="background-color: #374151; border-color: #374151; color: white; border-radius: 4px; padding: 0.25rem 0.5rem; cursor: pointer;" t-on-click="openSettlementsTree">
+                                View All
+                            </button>
+                        </div>
+                        <div class="table-container">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Ref / Period</th>
+                                        <th>Station</th>
+                                        <th>Gallons Sold</th>
+                                        <th>Amount Due</th>
+                                        <th>Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr t-foreach="state.recent_settlements" t-as="tx" t-key="tx.id">
+                                        <td>
+                                            <div><t t-esc="tx.name"/></div>
+                                            <small style="color: #9ca3af;"><t t-esc="tx.period"/></small>
+                                        </td>
+                                        <td><t t-esc="tx.station"/></td>
+                                        <td><t t-esc="tx.gallons"/></td>
+                                        <td><strong><t t-esc="tx.amount_due"/></strong></td>
+                                        <td>
+                                            <span t-attf-class="status-badge {{ tx.stateClass }}">
+                                                <t t-esc="tx.state"/>
+                                            </span>
+                                        </td>
+                                    </tr>
+                                    <tr t-if="state.recent_settlements.length === 0">
+                                        <td colspan="5" style="text-align: center;">No recent settlements</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </t>
+</templates>

@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+
+  <!-- Crea 1 sola vez el registro (sin pisarlo en upgrades) -->
+  <odoo noupdate="1">
+    <record id="api_config_singleton" model="ecogreen.api_config">
+      <field name="name">Ecogreen</field>
+      <field name="endpoint">https://myecogreenmonitor.com/services/vendorpull/</field>
+      <field name="debug_http">0</field>
+      <field name="threshold">0</field>
+    </record>
+  </odoo>
+
+  <!-- Acción: abre SIEMPRE el singleton con el formulario correcto -->
+  <record id="action_api_config_open" model="ir.actions.act_window">
+    <field name="name">EcoGreen Config</field>
+    <field name="type">ir.actions.act_window</field>
+    <field name="res_model">ecogreen.api_config</field>
+    <field name="view_mode">form</field>
+    <field name="view_id" ref="view_api_config_form"/>
+    <field name="res_id" eval="ref('api_config_singleton')"/>
+    <field name="context">{'create': 0}</field>
+    <field name="target">current</field>
+  </record>
+
+  <!-- Menú raíz (añadido web_icon) -->
+  <menuitem id="menu_ecogreen_root" name="EcoGreen" sequence="10"
+            web_icon="ecogreen,static/description/icon.png"/>
+
+  <menuitem id="menu_api_config" name="Configuration"
+            parent="menu_ecogreen_root" action="action_api_config_open" sequence="20"/>
+</odoo>

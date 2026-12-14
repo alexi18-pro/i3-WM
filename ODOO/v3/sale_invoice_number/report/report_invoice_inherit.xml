@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!--
+        Extends the standard Odoo invoice PDF report to include the
+        'Invoice Number' field from the originating sale order.
+        (x_studio_invoice_number on sale.order)
+
+        The block is only rendered when sale_invoice_number has a value,
+        so invoices without an originating sale order (or with an empty
+        x_studio_invoice_number) remain completely unchanged.
+
+        XPath targets the info table (source document row) that is
+        always present in account.report_invoice_document.
+    -->
+    <template id="report_invoice_document_inherit_invoice_number"
+              inherit_id="account.report_invoice_document">
+        <!--
+            We inject right before the product lines table.
+            The <table class="o_main_table"> is the most stable
+            anchor in the standard invoice template.
+        -->
+        <xpath expr="//table[hasclass('o_main_table')]" position="before">
+            <t t-if="o.sale_invoice_number">
+                <div class="row mb-3">
+                    <div class="col-auto">
+                        <strong>Invoice Number:</strong>
+                        <span t-esc="o.sale_invoice_number"
+                              style="margin-left: 4px;"/>
+                    </div>
+                </div>
+            </t>
+        </xpath>
+    </template>
+</odoo>

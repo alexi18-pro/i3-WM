@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="0">
+        <!-- Call the backfill function on module upgrade -->
+        <function model="fuel.delivery" name="action_backfill_vendor_prices"/>
+    </data>
+</odoo>

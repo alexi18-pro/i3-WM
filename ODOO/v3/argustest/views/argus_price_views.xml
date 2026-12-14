@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_argustest_price_list" model="ir.ui.view">
+        <field name="name">argustest.price.list</field>
+        <field name="model">argustest.price</field>
+        <field name="arch" type="xml">
+            <list string="Argus Prices" create="false" delete="false">
+                <field name="name"/>
+                <field name="value"/>
+                <field name="date"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="action_argustest_prices" model="ir.actions.act_window">
+        <field name="name">Argus Prices</field>
+        <field name="res_model">argustest.price</field>
+        <field name="view_mode">list</field>
+    </record>
+
+    <menuitem id="menu_argustest_root" name="Argus Test"/>
+    <menuitem id="menu_argustest_prices" name="Prices" parent="menu_argustest_root" action="action_argustest_prices"/>
+</odoo>

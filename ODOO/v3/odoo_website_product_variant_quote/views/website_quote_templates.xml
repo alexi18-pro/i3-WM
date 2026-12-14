@@ -1,0 +1,134 @@
+<odoo>
+  <!-- PÁGINA AUTÓNOMA (no hereda con xpath) -->
+  <template id="website_variant_quote_form_page" name="Quote Form Page">
+    <t t-call="website.layout">
+      <main id="wrap" class="container my-5">
+        <h1 class="mb-3">Request a quote</h1>
+
+        <form action="/website/variant/quote" method="post" class="o_website_form">
+          <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+          <input type="hidden" name="product_template_id" t-att-value="request.params.get('product_template_id')"/>
+          <input type="hidden" name="product_variant_id" t-att-value="request.params.get('product_variant_id')"/>
+          <input type="hidden" name="quantity" t-att-value="request.params.get('quantity') or 1"/>
+
+          <!-- ================= 1. Client Information ================= -->
+          <h3>Client Information</h3>
+          <div class="row g-3">
+            <div class="col-md-6">
+              <label>Full Name</label>
+              <input type="text" name="full_name" class="form-control" required="required"/>
+            </div>
+            <div class="col-md-6">
+              <label>Company (if applicable)</label>
+              <input type="text" name="company" class="form-control"/>
+            </div>
+            <div class="col-md-6">
+              <label>Position</label>
+              <input type="text" name="position" class="form-control"/>
+            </div>
+            <div class="col-md-6">
+              <label>Email</label>
+              <input type="email" name="email" class="form-control" required="required"/>
+            </div>
+            <div class="col-md-6">
+              <label>Phone</label>
+              <input type="text" name="phone" class="form-control"/>
+            </div>
+            <div class="col-md-6">
+              <label>City / Region</label>
+              <input type="text" name="city" class="form-control"/>
+            </div>
+          </div>
+
+          <!-- ================= 2. Usage Profile ================= -->
+          <h3 class="mt-4">Usage Profile</h3>
+          <div class="mb-3">
+            <label>What type of vehicle or machinery uses the lubricants?</label><br/>
+            <input type="radio" name="usage_type" value="Personal vehicle"/> Personal vehicle<br/>
+            <input type="radio" name="usage_type" value="Business fleet"/> Business fleet<br/>
+            <input type="radio" name="usage_type" value="Heavy machinery"/> Heavy machinery<br/>
+            <input type="radio" name="usage_type" value="Industrial engines"/> Industrial engines<br/>
+            <input type="radio" name="usage_type" value="Other"/> Other: <input type="text" name="usage_other"/>
+          </div>
+          <div class="mb-3">
+            <label>How often do you change the lubricant?</label><br/>
+            <input type="radio" name="change_frequency" value="Monthly"/> Monthly<br/>
+            <input type="radio" name="change_frequency" value="Every 3 months"/> Every 3 months<br/>
+            <input type="radio" name="change_frequency" value="Only when needed"/> Only when needed<br/>
+          </div>
+          <div class="mb-3">
+            <label>Do you currently have a lubricant supplier? Which one?</label>
+            <input type="text" name="supplier" class="form-control"/>
+          </div>
+
+          <!-- ================= 3. Specific Needs ================= -->
+          <h3 class="mt-4">Specific Needs</h3>
+          <div class="mb-3">
+            <label>Type of lubricant required</label>
+            <select name="lubricant_type" class="form-select">
+              <option>Mineral</option>
+              <option>Synthetic</option>
+              <option>Semi-synthetic</option>
+              <option>Not sure</option>
+            </select>
+          </div>
+          <div class="mb-3">
+            <label>Do you know the required viscosity grade?</label><br/>
+            <input type="radio" name="viscosity_known" value="Yes"/> Yes →
+            <input type="text" name="viscosity_grade"/>
+            <br/>
+            <input type="radio" name="viscosity_known" value="No"/> No
+          </div>
+
+          <!-- ================= 4. Technical and Logistic Support ================= -->
+          <h3 class="mt-4">Technical and Logistic Support</h3>
+          <div class="mb-3">
+            <label>Do you need assistance in choosing the lubricant?</label><br/>
+            <input type="radio" name="need_assistance" value="Yes"/> Yes
+            <input type="radio" name="need_assistance" value="No"/> No
+          </div>
+          <div class="mb-3">
+            <label>Do you want home/work delivery?</label><br/>
+            <input type="radio" name="delivery" value="Yes"/> Yes
+            <input type="radio" name="delivery" value="No"/> No
+          </div>
+          <div class="mb-3">
+            <label>Required amount (Liters / Gallons / Barrels)</label>
+            <input type="text" name="required_amount" class="form-control"/>
+          </div>
+          <div class="mb-3">
+            <label>Do you require an electronic invoice?</label><br/>
+            <input type="radio" name="electronic_invoice" value="Yes"/> Yes
+            <input type="radio" name="electronic_invoice" value="No"/> No
+          </div>
+
+          <!-- ================= 5. Estimated Budget and Urgency ================= -->
+          <h3 class="mt-4">Estimated Budget and Urgency</h3>
+          <div class="mb-3">
+            <label>Estimated budget range</label>
+            <input type="text" name="budget_range" class="form-control"/>
+          </div>
+          <div class="mb-3">
+            <label>Ideal delivery date</label>
+            <input type="date" name="delivery_date" class="form-control"/>
+          </div>
+          <div class="mb-3">
+            <label>Would you like to receive promotions or alternative options?</label><br/>
+            <input type="radio" name="promotions" value="Yes"/> Yes
+            <input type="radio" name="promotions" value="No"/> No
+          </div>
+
+          <!-- ================= 6. Additional Comments ================= -->
+          <h3 class="mt-4">Additional Comments</h3>
+          <div class="mb-3">
+            <textarea name="comments" class="form-control" rows="4"></textarea>
+          </div>
+
+          <div class="col-12">
+            <button type="submit" class="btn btn-primary">Send quote</button>
+          </div>
+        </form>
+      </main>
+    </t>
+  </template>
+</odoo>

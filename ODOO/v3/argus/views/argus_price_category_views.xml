@@ -1,0 +1,41 @@
+<?xml version="1.0"?>
+<odoo>
+    <record id="view_argus_price_category_tree" model="ir.ui.view">
+        <field name="name">argus.price.category.tree</field>
+        <field name="model">argus.price.category</field>
+        <field name="arch" type="xml">
+              <list create="false" edit="false">
+                <field name="name" string="ID Categoría"/>
+                <field name="description"/>
+                <field name="full_path" string="Ruta Completa"/>
+                <field name="active"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_argus_price_category_form" model="ir.ui.view">
+        <field name="name">argus.price.category.form</field>
+        <field name="model">argus.price.category</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <group>
+                        <field name="name"/>
+                        <field name="description"/>
+                        <field name="parent_id"/>
+                        <field name="full_path" readonly="1"/>
+                        <field name="active"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_argus_price_category" model="ir.actions.act_window">
+        <field name="name">Categorías de Precio</field>
+        <field name="res_model">argus.price.category</field>
+        <field name="view_mode">tree,form</field>
+    </record>
+
+    <!-- MENÚS ELIMINADOS TEMPORALMENTE -->
+</odoo>

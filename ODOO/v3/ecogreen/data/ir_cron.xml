@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+  <record id="ir_cron_ecogreen_vendorpull" model="ir.cron">
+    <field name="name">Ecogreen: Sync Vendorpull</field>
+    <field name="model_id" ref="base.model_ir_config_parameter"/>
+    <field name="state">code</field>
+    <field name="code">model.env['ecogreen.client.mixin'].action_sync_vendorpull()</field>
+    <field name="interval_number">6</field>
+    <field name="interval_type">hours</field>
+    <field name="active">False</field>
+  </record>
+</odoo>

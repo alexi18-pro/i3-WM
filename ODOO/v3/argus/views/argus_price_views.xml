@@ -1,0 +1,137 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+  <!-- Vista de lista principal ACTUALIZADA con campos desde metadata -->
+  <record id="view_argus_price_list" model="ir.ui.view">
+    <field name="name">argus.price.list</field>
+    <field name="model">argus.price</field>
+    <field name="arch" type="xml">
+      <list string="Check Prices" create="false">
+        <field name="product_description" string="Description"/>
+        <field name="pa_code" string="PA Code"/>
+       <field name="region_id"/>
+        <field name="subregion"/>
+        <field name="units_display" string="Units"/>
+        <field name="publication_date" string="Publication Date"/>
+        <field name="date_modified" string="Modification Date"/>
+        
+        <!-- LOS 3 PRECIOS - NOMBRES ACTUALIZADOS PARA COINCIDIR CON ARGUS -->
+        <field name="value" string="Price Low" widget="monetary" options="{'currency_field': 'currency_id'}"/>
+        <field name="value_close" string="Price High" widget="monetary" options="{'currency_field': 'currency_id'}"/>
+        <field name="value_mid" string="Price" widget="monetary" options="{'currency_field': 'currency_id'}"/>
+
+        
+        <!-- CAMPOS DESDE METADATA -->
+        <field name="currency_from_metadata" string="Currency"/>
+        <field name="unit_from_metadata" string="Unit"/>
+        <field name="delivery_mode_from_metadata" string="Delivery Mode"/>
+        
+        <!-- NUEVAS -->
+        <field name="import_source" string="Origin"/>
+        <field name="imported_at" string="Imported At" widget="datetime"/>
+        
+        <!-- extras -->
+        <field name="repository_id" optional="hide"/>
+        <field name="currency_id" optional="hide"/>
+        <field name="pricetype_id" optional="hide"/>
+        <field name="decimal_places" optional="hide"/>
+        <field name="unit_id1" optional="hide"/>
+        <field name="unit_id2" optional="hide"/>
+        <field name="code_id" optional="hide"/>
+        <field name="value_open" optional="hide"/>
+        <field name="metadata_id" optional="hide"/>
+      </list>
+    </field>
+  </record>
+
+  <!-- Vista de búsqueda SEPARADA con filtros y agrupaciones CORREGIDA -->
+  <record id="view_argus_price_search" model="ir.ui.view">
+    <field name="name">argus.price.search</field>
+    <field name="model">argus.price</field>
+    <field name="arch" type="xml">
+      <search>
+        <!-- Filtros predefinidos -->
+        <filter string="Latest Prices" name="latest_prices" domain="[('is_latest_price', '=', True)]"/>
+        
+        <!-- Filtros por fecha -->
+        <filter string="Today" name="today" domain="[('publication_date', '>=', context_today().strftime('%Y-%m-%d 00:00:00')), ('publication_date', '&lt;=', context_today().strftime('%Y-%m-%d 23:59:59'))]"/>
+        <filter string="Last 7 Days" name="last_7_days" domain="[('publication_date', '>=', (context_today() - datetime.timedelta(days=7)).strftime('%Y-%m-%d 00:00:00'))]"/>
+        <field name="region"/>
+
+        
+        <!-- Búsqueda por campos específicos - USAR CAMPOS NO RELACIONADOS -->
+        <field name="code_id" string="Product Code"/>
+        <field name="import_source" string="Import Source"/>
+        <field name="publication_date" string="Publication Date"/>
+        <field name="date_modified" string="Modification Date"/>
+        <field name="currency_from_metadata" string="Currency"/>
+        <field name="unit_from_metadata" string="Unit"/>
+        <field name="delivery_mode_from_metadata" string="Delivery Mode"/>
+        
+        <!-- Búsqueda por texto en product_description con dominio personalizado -->
+        <filter string="Product Description" name="search_product_description" domain="[]">
+          <field name="product_description" string="Description"/>
+        </filter>
+        
+        <!-- Agrupaciones - USAR SOLO CAMPOS NO RELACIONADOS -->
+        <group expand="0" string="Group By">
+          <filter string="Product Code" name="group_code_id" context="{'group_by': 'code_id'}"/>
+          <filter string="Currency" name="group_currency" context="{'group_by': 'currency_from_metadata'}"/>
+          <filter string="Unit" name="group_unit" context="{'group_by': 'unit_from_metadata'}"/>
+          <filter string="Delivery Mode" name="group_delivery_mode" context="{'group_by': 'delivery_mode_from_metadata'}"/>
+          <filter string="Import Source" name="group_import_source" context="{'group_by': 'import_source'}"/>
+          <filter string="Publication Date" name="group_publication_date" context="{'group_by': 'publication_date:day'}"/>
+          <filter string="Modification Date" name="group_modification_date" context="{'group_by': 'date_modified:day'}"/>
+        </group>
+      </search>
+    </field>
+  </record>
+
+  <record id="view_argus_price_form" model="ir.ui.view">
+    <field name="name">argus.price.form</field>
+    <field name="model">argus.price</field>
+    <field name="arch" type="xml">
+      <form string="Argus Price">
+        <sheet>
+          <group>
+            <field name="product_description" readonly="1"/>
+            <field name="pa_code" string="PA Code" readonly="1"/>
+           <field name="region_id"/>
+          <field name="subregion"/>
+            
+            <!-- GRUPO DE PRECIOS - NOMBRES ACTUALIZADOS PARA COINCIDIR CON ARGUS -->
+            <group string="Prices" col="3">
+              <field name="value" string="Price Low" widget="monetary" options="{'currency_field': 'currency_id'}" readonly="1"/>
+              <field name="value_close" string="Price High" widget="monetary" options="{'currency_field': 'currency_id'}" readonly="1"/>
+              <field name="value_mid" string="Price" widget="monetary" options="{'currency_field': 'currency_id'}" readonly="1"/>
+            </group>
+            
+            <!-- CAMPOS DESDE METADATA -->
+            <group string="Product Information" col="2">
+              <field name="currency_from_metadata" string="Currency" readonly="1"/>
+              <field name="unit_from_metadata" string="Unit" readonly="1"/>
+              <field name="delivery_mode_from_metadata" string="Delivery Mode" readonly="1"/>
+            </group>
+            
+            <field name="units_display" readonly="1"/>
+            <field name="publication_date" readonly="1"/>
+            
+            <!-- NUEVAS -->
+            <field name="import_source" readonly="1"/>
+            <field name="imported_at" string="Imported At" widget="datetime" options="{'format': 'YYYY-MM-DD HH:mm'}" readonly="1"/>
+            
+            <!-- campos técnicos -->
+            <field name="repository_id" readonly="1"/>
+            <field name="currency_id" readonly="1"/>
+            <field name="pricetype_id" readonly="1"/>
+            <field name="decimal_places" readonly="1"/>
+            <field name="unit_id1" readonly="1"/>
+            <field name="unit_id2" readonly="1"/>
+            <field name="code_id" readonly="1"/>
+            <field name="value_open" readonly="1"/>
+            <field name="metadata_id" readonly="1"/>
+          </group>
+        </sheet>
+      </form>
+    </field>
+  </record>
+</odoo>

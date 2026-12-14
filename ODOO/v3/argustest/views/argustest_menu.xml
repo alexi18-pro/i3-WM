@@ -1,0 +1,4 @@
+<odoo>
+    <menuitem id="argustest_root_menu" name="Argus Test" sequence="10"/>
+    <menuitem id="argustest_menu_prices" name="Prices" parent="argustest_root_menu" action="action_argustest_prices" sequence="20"/>
+</odoo>

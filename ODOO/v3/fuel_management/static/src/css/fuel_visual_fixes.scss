@@ -1,0 +1,52 @@
+/* Force Dark Mode on Pivot Views and Graphs (Hack for extensions and hardcoded white canvases) */
+body.o_web_client {
+    /* 1. HACK FOR PIVOT TABLE PINK HEADERS */
+    .o_pivot_view {
+        background-color: #212529 !important;
+
+        .table-responsive {
+            background-color: #212529 !important;
+        }
+
+        table, .table {
+            background-color: #212529 !important;
+            border-color: #495057 !important;
+            
+            /* Target ALL headers and Odoo's internal classes directly */
+            thead th, tbody th, tfoot th, 
+            .o_pivot_header_cell_opened, .o_pivot_header_cell_closed, .o_pivot_measure_row,
+            th.table-light, th.table-active, th.bg-light {
+                background-color: #212529 !important;
+                color: #f8f9fa !important;
+                border-color: #495057 !important;
+            }
+
+            tbody td {
+                background-color: #2b3035 !important;
+                color: #f8f9fa !important;
+                border-color: #495057 !important;
+            }
+
+            th:hover, td:hover {
+                background-color: #343a40 !important;
+            }
+        }
+
+        .o_pivot_cell_value, div, span {
+            color: #f8f9fa !important;
+        }
+    }
+
+    /* 2. HACK FOR GRAPH VIEW (Force dark containers) */
+    .o_graph_view, 
+    .o_graph_renderer,
+    .o_graph_canvas_container {
+        background-color: #212529 !important;
+    }
+
+    .o_graph_view canvas, 
+    .o_graph_renderer canvas,
+    .o_graph_canvas_container canvas {
+        background-color: transparent !important;
+    }
+}

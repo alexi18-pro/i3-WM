@@ -1,0 +1,7 @@
+<odoo>
+    <record id="model_api_config" model="ir.model">
+        <field name="name">ecogreen.api_config</field>
+        <field name="model">ecogreen.api_config</field>
+        <field name="state">base</field>
+    </record>
+</odoo>

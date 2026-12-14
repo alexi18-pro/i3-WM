@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+  <!-- LISTA (Odoo 17: 'list') -->
+  <record id="view_argus_delivery_mode_list" model="ir.ui.view">
+    <field name="name">argus.delivery.mode.list</field>
+    <field name="model">argus.delivery.mode</field>
+    <field name="arch" type="xml">
+      <list string="Delivery Methods" create="false">
+        <field name="external_id" string="ID"/>
+        <field name="name" string="Nombre"/>
+      </list>
+    </field>
+  </record>
+
+  <!-- FORMULARIO -->
+  <record id="view_argus_delivery_mode_form" model="ir.ui.view">
+    <field name="name">argus.delivery.mode.form</field>
+    <field name="model">argus.delivery.mode</field>
+    <field name="arch" type="xml">
+      <form string="Delivery Method">
+        <sheet>
+          <group>
+            <field name="external_id" string="ID" readonly="1"/>
+            <field name="name" string="Nombre"/>
+          </group>
+        </sheet>
+      </form>
+    </field>
+  </record>
+
+  <!-- BÚSQUEDA -->
+  <record id="view_argus_delivery_mode_search" model="ir.ui.view">
+    <field name="name">argus.delivery.mode.search</field>
+    <field name="model">argus.delivery.mode</field>
+    <field name="arch" type="xml">
+      <search string="Buscar Delivery Methods">
+        <field name="external_id" string="ID"/>
+        <field name="name" string="Nombre"/>
+      </search>
+    </field>
+  </record>
+
+  <!-- ACCIÓN -->
+  <record id="action_argus_delivery_mode" model="ir.actions.act_window">
+    <field name="name">Delivery Methods</field>
+    <field name="res_model">argus.delivery.mode</field>
+    <field name="view_mode">list,form</field>
+  </record>
+
+  <!-- MENÚ (debajo del menú de Metadatos existente) -->
+  <!-- Ajusta el parent si tu XMLID es distinto -->
+  <menuitem id="menu_argus_delivery_mode"
+            name="Delivery Methods"
+            parent="menu_argus_metadata_root"
+            action="action_argus_delivery_mode"
+            sequence="30"/>
+</odoo>

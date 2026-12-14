@@ -1,0 +1,208 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- Commission Report Form View (Matching Excel Layout) -->
+    <record id="view_fuel_commission_report_form" model="ir.ui.view">
+        <field name="name">fuel.commission.report.form</field>
+        <field name="model">fuel.commission.report</field>
+        <field name="arch" type="xml">
+            <form string="Commission Report">
+                <header>
+                    <button name="action_generate_lines" string="Load Sales Data" type="object" class="oe_highlight btn-primary" invisible="state != 'draft'"/>
+                    <button name="action_confirm" string="Confirm Report" type="object" class="oe_highlight btn-success" invisible="state != 'draft'"/>
+                    <button name="action_create_invoice" string="Create Vendor Bill" type="object" class="oe_highlight btn-warning" invisible="state != 'done' or move_id != False"/>
+                    <button name="action_reset" string="Reset to Draft" type="object" invisible="state != 'done'"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,done"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_view_invoice" type="object" class="oe_stat_button" icon="fa-pencil-square-o" invisible="move_id == False">
+                            <div class="o_stat_info">
+                                <span class="o_stat_text">Vendor Bill</span>
+                            </div>
+                        </button>
+                    </div>
+                    <div class="oe_title mb-4">
+                        <span class="o_form_label text-muted">Commission Report Reference</span>
+                        <h1 class="text-primary">
+                            <field name="name" readonly="True"/>
+                        </h1>
+                    </div>
+
+                    <group>
+                        <group string="Period &amp; Location">
+                            <field name="station_id" readonly="state != 'draft'" widget="selection"/>
+                            <field name="available_dealer_ids" invisible="True"/>
+                            <field name="dealer_id" readonly="move_id != False" options="{'no_create': True}" domain="station_id and [('id', 'in', available_dealer_ids)] or []"/>
+                            <field name="move_id" invisible="True"/>
+                            <label for="period_month" string="Period"/>
+                            <div class="o_row">
+                                <field name="period_month" readonly="state != 'draft'" class="oe_inline"/>
+                                <field name="period_year" readonly="state != 'draft'" class="oe_inline"/>
+                            </div>
+                            <field name="currency_id" invisible="True"/>
+                        </group>
+                    </group>
+
+                    <div class="row mt-4 mb-4">
+                        <!-- Commission Totals Panel (Matches Excel "Commission Totals") -->
+                        <div class="col-4 border-end">
+                            <h4 class="text-white bg-dark p-2 mb-0">Commission Totals</h4>
+                            <table class="table table-sm table-bordered">
+                                <tbody>
+                                    <tr>
+                                        <td><strong>Gallons Sold</strong></td>
+                                        <td class="text-end"><field name="total_gallons_sold"/></td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>Sales Dollars</strong></td>
+                                        <td class="text-end"><field name="total_sales_dollars" widget="monetary"/></td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>Gross Margin</strong></td>
+                                        <td class="text-end"><field name="total_gross_margin" widget="monetary"/></td>
+                                    </tr>
+                                    <tr class="table-info">
+                                        <td><strong>Dealer Gross Commission</strong></td>
+                                        <td class="text-end fw-bold"><field name="dealer_gross_commission" widget="monetary"/></td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <!-- Credit Card Data Panel (Matches Excel "Credit Card Data") -->
+                        <div class="col-4 border-end">
+                            <h4 class="text-white bg-dark p-2 mb-0">Credit Card Data</h4>
+                            <table class="table table-sm table-bordered">
+                                <tbody>
+                                    <tr>
+                                        <td><strong>Total Amount Submitted</strong></td>
+                                        <td class="text-end"><field name="cc_amount_submitted" widget="monetary" readonly="state != 'draft'"/></td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>Fees (3%)</strong></td>
+                                        <td class="text-end text-danger"><field name="cc_fees" widget="monetary" readonly="state != 'draft'"/></td>
+                                    </tr>
+                                    <tr class="table-light">
+                                        <td><strong>Total Amount Processed</strong></td>
+                                        <td class="text-end fw-bold"><field name="cc_amount_processed" widget="monetary"/></td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>Fuel Credit Fee</strong></td>
+                                        <td class="text-end text-danger"><field name="fuel_credit_fee" widget="monetary" readonly="state != 'draft'"/></td>
+                                    </tr>
+                                    <tr class="table-warning">
+                                        <td><strong>Fuel Credit Fee Split (50%)</strong></td>
+                                        <td class="text-end fw-bold text-danger"><field name="fuel_credit_fee_split" widget="monetary"/></td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>Non Fuel Credit Fee</strong></td>
+                                        <td class="text-end text-danger"><field name="non_fuel_credit_fee" widget="monetary" readonly="state != 'draft'"/></td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <!-- Final Summary Panel (Matches Excel "Dealer Fees & Net Commission") -->
+                        <div class="col-4">
+                            <h4 class="text-white bg-dark p-2 mb-0">Dealer Net Commission</h4>
+                            <table class="table table-sm table-bordered">
+                                <tbody>
+                                    <tr>
+                                        <td><strong>Dealer Fees (Total CC Split)</strong></td>
+                                        <td class="text-end text-danger"><field name="dealer_fees_total" widget="monetary"/></td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>Network Fees</strong></td>
+                                        <td class="text-end text-danger"><field name="network_fees" widget="monetary" readonly="state != 'draft'"/></td>
+                                    </tr>
+                                    <tr class="table-success">
+                                        <td><h5 class="mb-0"><strong>Amount Due</strong></h5></td>
+                                        <td class="text-end"><h5 class="mb-0 fw-bold"><field name="amount_due" widget="monetary"/></h5></td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <notebook>
+                        <page string="Sales Detail" name="sales_detail">
+                            <field name="line_ids" readonly="state != 'draft'">
+                                <list editable="bottom" string="Sales Detail" create="0" delete="0">
+                                    <field name="product_id" readonly="True"/>
+                                    <field name="gallons_sold" sum="Total Gallons" readonly="True"/>
+                                    <field name="sales_dollars" sum="Total Sales" readonly="True"/>
+                                    <field name="avg_retail" readonly="True"/>
+                                    <field name="weighted_cost" readonly="True"/>
+                                    <field name="margin_per_gal" readonly="True"/>
+                                    <field name="gross_margin" sum="Total Margin" readonly="True"/>
+                                    <field name="commission_type" readonly="True"/>
+                                    <field name="commission_rate" readonly="True"/>
+                                    <field name="commission_due" sum="Total Commission" readonly="True"/>
+                                </list>
+                            </field>
+                            <p class="text-muted mt-2">
+                                <em>* Details are automatically generated from Closed/Validated shifts and Vendor Prices. Click "Load Sales Data" to refresh.</em>
+                            </p>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <!-- Commission Report List View -->
+    <record id="view_fuel_commission_report_list" model="ir.ui.view">
+        <field name="name">fuel.commission.report.list</field>
+        <field name="model">fuel.commission.report</field>
+        <field name="arch" type="xml">
+            <list string="Commission Reports" decoration-info="state == 'draft'" decoration-success="state == 'done'">
+                <field name="name" decoration-bf="1"/>
+                <field name="station_id"/>
+                <field name="period_month"/>
+                <field name="period_year"/>
+                <field name="total_gallons_sold"/>
+                <field name="total_sales_dollars" widget="monetary"/>
+                <field name="amount_due" widget="monetary" decoration-bf="1"/>
+                <field name="state" widget="badge" decoration-info="state == 'draft'" decoration-success="state == 'done'"/>
+                <field name="currency_id" column_invisible="True"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- Commission Report Search View -->
+    <record id="view_fuel_commission_report_search" model="ir.ui.view">
+        <field name="name">fuel.commission.report.search</field>
+        <field name="model">fuel.commission.report</field>
+        <field name="arch" type="xml">
+            <search string="Search Commission Reports">
+                <field name="station_id"/>
+                <field name="period_year"/>
+                <filter string="Draft" name="draft" domain="[('state', '=', 'draft')]"/>
+                <filter string="Done" name="done" domain="[('state', '=', 'done')]"/>
+                <group>
+                    <filter string="Store" name="group_store" context="{'group_by': 'station_id'}"/>
+                    <filter string="Year" name="group_year" context="{'group_by': 'period_year'}"/>
+                    <filter string="Month" name="group_month" context="{'group_by': 'period_month'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <!-- Commission Report Action -->
+    <record id="action_fuel_commission_report" model="ir.actions.act_window">
+        <field name="name">Commission Reports</field>
+        <field name="res_model">fuel.commission.report</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="view_fuel_commission_report_search"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Create a new Commission Report!
+            </p>
+            <p>
+                Generate monthly settlement reports for each store. Odoo will automatically pull sales data and calculate dealer commissions, allowing you to easily deduct credit card fees.
+            </p>
+        </field>
+    </record>
+
+</odoo>

@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Dedicated company info header for Aged Payable / Receivable PDF export -->
+    <template id="company_information_aged_payable">
+        <t t-set="logo_company_id"
+           t-value="(options.get('companies') and options['companies'][0].get('id')) or env.company.id"/>
+        <t t-set="logo_company" t-value="env['res.company'].browse(logo_company_id)"/>
+        <img t-if="logo_company.logo or logo_company.logo_web" class="o_company_logo"
+             t-att-src="image_data_uri(logo_company.logo or logo_company.logo_web)" alt="Logo"/>
+        <t t-set="company_names" t-value="[company['name'] for company in options['companies']]"/>
+        <div class="row">
+            <div class="col-10" t-out="', '.join(company_names)"/>
+        </div>
+
+        <address class="mb-0 o_text_muted" t-field="env.company.partner_id" t-options='{"widget": "contact", "fields": ["address"], "no_marker": True}'/>
+
+        <t t-if="options.get('tax_unit', 'company_only') == 'company_only'">
+            <t t-if="env.company.account_fiscal_country_id.vat_label" t-out="env.company.account_fiscal_country_id.vat_label+':'"/>
+            <t t-else="">Tax ID:</t>
+            <t t-out="env.company.vat"/>
+        </t>
+        <t t-else="">
+            Tax ID: <t t-out="env['account.tax.unit'].browse(options.get('tax_unit')).vat"/>
+        </t>
+    </template>
+</odoo>

@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        <!-- Vista list para precios más recientes -->
+        <record id="view_argus_price_latest_list" model="ir.ui.view">
+            <field name="name">argus.price.latest.list</field>
+            <field name="model">argus.price.latest</field>
+            <field name="arch" type="xml">
+                <list string="Latest Prices" default_order="publication_date desc">
+                    <field name="code_id" string="Product Code"/>
+                    <field name="description" string="Description"/>
+                    <field name="value" string="Price"/>
+                    <field name="currency"/>
+                    <field name="unit_text" string="Units"/>
+                    <field name="publication_date" string="Publication Date"/>
+                    <field name="delivery_mode_name" string="Delivery Mode"/>
+                    <field name="imported_at_display" string="Imported At"/>
+                </list>
+            </field>
+        </record>
+
+        <!-- Vista form para precios más recientes -->
+        <record id="view_argus_price_latest_form" model="ir.ui.view">
+            <field name="name">argus.price.latest.form</field>
+            <field name="model">argus.price.latest</field>
+            <field name="arch" type="xml">
+                <form string="Latest Price">
+                    <sheet>
+                        <group>
+                            <group string="Product Information">
+                                <field name="code_id" string="Product Code"/>
+                                <field name="description" string="Description"/>
+                                <field name="delivery_mode_name" string="Delivery Mode"/>
+                            </group>
+                            <group string="Price Information">
+                                <field name="value" string="Price"/>
+                                <field name="currency" string="Currency"/>
+                                <field name="unit_text" string="Units"/>
+                                <field name="publication_date" string="Publication Date"/>
+                                <field name="imported_at_display" string="Imported At"/>
+                            </group>
+                        </group>
+                    </sheet>
+                </form>
+            </field>
+        </record>
+    </data>
+</odoo>

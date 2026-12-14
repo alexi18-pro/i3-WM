@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+  <!-- Lista -->
+  <record id="view_argus_metadata_list" model="ir.ui.view">
+    <field name="name">argus.metadata.list</field>
+    <field name="model">argus.metadata</field>
+    <field name="arch" type="xml">
+      <list string="Metadata">
+        <field name="code_id" string="ID Código"/>
+        <field name="quote_id" string="PA Code (Quote ID)"/>
+        <field name="description" string="Descripción"/>
+        <field name="currency" string="Moneda"/>
+        <field name="unit" string="Unidad"/>
+        <field name="units" string="Units"/>
+        <field name="unit1" string="Unidad 1"/>
+        <field name="unit2" string="Unidad 2"/>
+        <field name="delivery_mode_id" string="DEL_MODE_ID"/>
+        <!-- Mostrar el nombre (Many2one o la related almacenada) -->
+        <field name="delivery_mode_name" string="Modo Entrega"/>
+        <field name="active"/>
+      </list>
+    </field>
+  </record>
+
+  <!-- Form -->
+  <record id="view_argus_metadata_form" model="ir.ui.view">
+    <field name="name">argus.metadata.form</field>
+    <field name="model">argus.metadata</field>
+    <field name="arch" type="xml">
+      <form string="Metadata">
+        <sheet>
+          <group>
+            <field name="code_id"/>
+            <field name="quote_id" string="PA Code (Quote ID)" readonly="1"/>
+            <field name="description"/>
+          </group>
+          <group string="Unidades">
+            <field name="currency"/>
+            <field name="unit"/>
+            <field name="units"/>
+            <field name="unit1"/>
+            <field name="unit2"/>
+          </group>
+          <group string="Delivery">
+            <field name="delivery_mode_id"/>
+            <field name="delivery_mode_id"/>
+            <field name="delivery_mode_name" readonly="1"/>
+          </group>
+          <group>
+            <field name="active"/>
+          </group>
+        </sheet>
+      </form>
+    </field>
+  </record>
+
+</odoo>

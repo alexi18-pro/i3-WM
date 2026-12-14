@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+  <!-- ==================== NEWS: LIST VIEW ==================== -->
+  <record id="view_fueltrack_news_list" model="ir.ui.view">
+    <field name="name">fueltrack.news.list</field>
+    <field name="model">fueltrack.news</field>
+    <field name="arch" type="xml">
+      <list string="Market Intelligence" create="false">
+        <field name="timestamp"/>
+        <field name="title"/>
+        <field name="source" widget="badge"/>
+        <field name="api_id" optional="hide"/>
+        <field name="last_sync" optional="hide"/>
+      </list>
+    </field>
+  </record>
+
+  <!-- ==================== NEWS: FORM VIEW ==================== -->
+  <record id="view_fueltrack_news_form" model="ir.ui.view">
+    <field name="name">fueltrack.news.form</field>
+    <field name="model">fueltrack.news</field>
+    <field name="arch" type="xml">
+      <form string="Market Report" create="false">
+        <sheet>
+          <div class="oe_title">
+            <h1>
+              <field name="title" readonly="1"/>
+            </h1>
+          </div>
+
+          <group>
+            <group string="Report Info">
+              <field name="api_id" readonly="1"/>
+              <field name="source" readonly="1"/>
+              <field name="timestamp" readonly="1"/>
+            </group>
+            <group string="Sync Info">
+              <field name="last_sync" readonly="1"/>
+              <field name="active"/>
+            </group>
+          </group>
+
+          <group string="Content">
+            <field name="body" readonly="1" nolabel="1" colspan="2"
+                   widget="text"/>
+          </group>
+        </sheet>
+      </form>
+    </field>
+  </record>
+
+  <!-- ==================== NEWS: SEARCH VIEW ==================== -->
+  <record id="view_fueltrack_news_search" model="ir.ui.view">
+    <field name="name">fueltrack.news.search</field>
+    <field name="model">fueltrack.news</field>
+    <field name="arch" type="xml">
+      <search>
+        <field name="title" string="Title"/>
+        <field name="source"/>
+        <filter string="EIA" name="eia"
+                domain="[('source', '=', 'EIA')]"/>
+        <separator/>
+        <filter string="Group by Source" name="group_source"
+                context="{'group_by': 'source'}"/>
+        <filter string="Group by Date" name="group_date"
+                context="{'group_by': 'timestamp:day'}"/>
+      </search>
+    </field>
+  </record>
+
+</odoo>

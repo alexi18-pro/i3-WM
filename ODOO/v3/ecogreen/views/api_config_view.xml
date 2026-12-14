@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+  <record id="view_api_config_form" model="ir.ui.view">
+    <field name="name">ecogreen.api_config.form</field>
+    <field name="model">ecogreen.api_config</field>
+    <field name="arch" type="xml">
+      <form string="Ecogreen">
+        <header>
+          <button name="action_test_connection" type="object" string="Test Connection" class="oe_highlight"/>
+          <button name="action_sync_vendorpull" type="object" string="Fetch Tank Readings"/>
+        </header>
+
+        <sheet>
+          <group string="GENERAL">
+            <field name="name"/>
+            <field name="endpoint"/>
+            <field name="last_tested" readonly="1"/>
+            <field name="debug_http"/>
+          </group>
+
+          <group string="ECOGREEN AUTH" col="2">
+            <field name="customer_name"/>
+            <field name="vendor_name"/>
+            <field name="api_key" password="True"/>
+            <field name="threshold"/>
+            <field name="threshold_email"/>
+          </group>
+        </sheet>
+      </form>
+    </field>
+  </record>
+</odoo>

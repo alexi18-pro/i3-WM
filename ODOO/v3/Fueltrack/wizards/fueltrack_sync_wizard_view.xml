@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_fueltrack_sync_wizard_form" model="ir.ui.view">
+        <field name="name">fueltrack.sync.wizard.form</field>
+        <field name="model">fueltrack.sync.wizard</field>
+        <field name="arch" type="xml">
+            <form string="FuelTrack Manual Sync">
+                <sheet>
+                    <group>
+                        <field name="config_id" options="{'no_create': True, 'no_open': True}"/>
+                    </group>
+                    <p class="text-muted">
+                        This will synchronize commodity prices and market intelligence from FuelTrack Pro immediately.
+                        The process may take a few moments depending on the amount of data.
+                    </p>
+                </sheet>
+                <footer>
+                    <button name="action_sync_now" string="Synchronize Now" type="object" class="btn-primary" icon="fa-refresh"/>
+                    <button string="Cancel" class="btn-secondary" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+</odoo>

@@ -1,0 +1,209 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+
+    <!-- =========================================================
+         PRODUCT CATEGORY
+         ========================================================= -->
+
+    <record id="action_argus_product_category" model="ir.actions.act_window">
+        <field name="name">Product Categories</field>
+        <field name="res_model">argus.product.category</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <menuitem id="menu_argus_product_category"
+              name="Product Categories"
+              parent="menu_argus_price_root"
+              action="action_argus_product_category"
+              sequence="55"/>
+
+    <record id="view_argus_product_category_list" model="ir.ui.view">
+        <field name="name">argus.product.category.list</field>
+        <field name="model">argus.product.category</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="sequence" optional="show"/>
+                <field name="name"/>
+                <field name="active" optional="show"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_argus_product_category_form" model="ir.ui.view">
+        <field name="name">argus.product.category.form</field>
+        <field name="model">argus.product.category</field>
+        <field name="arch" type="xml">
+            <form string="Product Category">
+                <sheet>
+                    <group>
+                        <field name="name"/>
+                        <field name="sequence"/>
+                        <field name="active"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <!-- =========================================================
+         PRODUCT SUBCATEGORY
+         ========================================================= -->
+
+    <record id="action_argus_product_subcategory" model="ir.actions.act_window">
+        <field name="name">Product Subcategories</field>
+        <field name="res_model">argus.product.subcategory</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <menuitem id="menu_argus_product_subcategory"
+              name="Product Subcategories"
+              parent="menu_argus_price_root"
+              action="action_argus_product_subcategory"
+              sequence="56"/>
+
+    <record id="view_argus_product_subcategory_list" model="ir.ui.view">
+        <field name="name">argus.product.subcategory.list</field>
+        <field name="model">argus.product.subcategory</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="category_id"/>
+                <field name="sequence" optional="show"/>
+                <field name="name"/>
+                <field name="active" optional="show"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_argus_product_subcategory_form" model="ir.ui.view">
+        <field name="name">argus.product.subcategory.form</field>
+        <field name="model">argus.product.subcategory</field>
+        <field name="arch" type="xml">
+            <form string="Product Subcategory">
+                <sheet>
+                    <group>
+                        <field name="category_id"/>
+                        <field name="name"/>
+                        <field name="sequence"/>
+                        <field name="active"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <!-- =========================================================
+         REGION MASTER
+         ========================================================= -->
+
+    <record id="action_argus_region_master" model="ir.actions.act_window">
+        <field name="name">Region Masters</field>
+        <field name="res_model">argus.region.master</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <menuitem id="menu_argus_region_master"
+              name="Region Masters"
+              parent="menu_argus_price_root"
+              action="action_argus_region_master"
+              sequence="57"/>
+
+    <record id="view_argus_region_master_list" model="ir.ui.view">
+        <field name="name">argus.region.master.list</field>
+        <field name="model">argus.region.master</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="name"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_argus_region_master_form" model="ir.ui.view">
+        <field name="name">argus.region.master.form</field>
+        <field name="model">argus.region.master</field>
+        <field name="arch" type="xml">
+            <form string="Region Master">
+                <sheet>
+                    <group>
+                        <field name="name"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <!-- =========================================================
+         REGIONS + Products mapping
+         ========================================================= -->
+
+    <record id="action_argus_region" model="ir.actions.act_window">
+        <field name="name">Regions</field>
+        <field name="res_model">argus.region</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <menuitem id="menu_argus_region"
+              name="Regions"
+              parent="menu_argus_price_root"
+              action="action_argus_region"
+              sequence="60"/>
+
+    <record id="view_argus_region_list" model="ir.ui.view">
+        <field name="name">argus.region.list</field>
+        <field name="model">argus.region</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="category_id" optional="show"/>
+                <field name="subcategory_id" optional="show"/>
+                <field name="region_master_ids" widget="many2many_tags"/>
+                <field name="subregion" optional="show"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_argus_region_form" model="ir.ui.view">
+        <field name="name">argus.region.form</field>
+        <field name="model">argus.region</field>
+        <field name="arch" type="xml">
+            <form string="Region">
+
+                <header>
+                    <button
+                        name="action_synchronize_regions"
+                        type="object"
+                        string="Synchronize Regions"
+                        class="btn-primary"
+                    />
+                </header>
+
+                <sheet>
+                    <group>
+                        <field name="category_id"
+                               options="{'no_create': False, 'no_open': False, 'create_edit': True}"/>
+                        <field name="subcategory_id"
+                               domain="[('category_id', '=', category_id)]"
+                               context="{'default_category_id': category_id}"
+                               options="{'no_create': False, 'no_open': False, 'create_edit': True}"/>
+                        <field name="region_master_ids"
+                               widget="many2many_tags"
+                               options="{'no_create': False, 'no_open': False, 'create_edit': True}"/>
+                        <field name="subregion"/>
+                    </group>
+
+                    <notebook>
+                        <page string="Products">
+                            <field name="line_ids" context="{'default_region_id': id}">
+                                <list editable="bottom">
+                                    <field name="product_id"/>
+                                    <field name="code_id" readonly="1"/>
+                                    <field name="description" readonly="1"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+
+            </form>
+        </field>
+    </record>
+
+</odoo>

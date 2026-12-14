@@ -1,0 +1,162 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+  <!-- ACCIONES -->
+  <record id="action_api_config" model="ir.actions.act_window">
+    <field name="name">API Connections</field>
+    <field name="res_model">api.config</field>
+    <field name="view_mode">list,form</field>
+  </record>
+
+  <record id="action_argus_price" model="ir.actions.act_window">
+    <field name="name">Check Prices</field>
+    <field name="res_model">argus.price</field>
+    <field name="view_mode">list,form</field>
+  </record>
+
+  <!-- NUEVA ACCIÓN: Latest Prices -->
+  <record id="action_argus_price_latest" model="ir.actions.act_window">
+    <field name="name">Latest Prices</field>
+    <field name="res_model">argus.price</field>
+    <field name="view_mode">list,form</field>
+    <field name="domain">[('is_latest_price', '=', True)]</field>
+    <field name="help" type="html">
+      <p class="o_view_nocontent_smiling_face">
+        No latest prices found
+      </p>
+    </field>
+  </record>
+
+  <record id="action_argus_price_wizard" model="ir.actions.act_window">
+    <field name="name">Update Prices</field>
+    <field name="res_model">argus.price.wizard</field>
+    <field name="view_mode">form</field>
+    <field name="target">new</field>
+  </record>
+
+  <record id="action_argus_metadata" model="ir.actions.act_window">
+    <field name="name">Metadata</field>
+    <field name="res_model">argus.metadata</field>
+    <field name="view_mode">list,form</field>
+  </record>
+
+  <record id="action_argus_price_category" model="ir.actions.act_window">
+    <field name="name">categories</field>
+    <field name="res_model">argus.price.category</field>
+    <field name="view_mode">list,form</field>
+  </record>
+
+  <record id="action_argus_code_category" model="ir.actions.act_window">
+    <field name="name">Mapeos Código-Categoría</field>
+    <field name="res_model">argus.code.category</field>
+    <field name="view_mode">list,form</field>
+  </record>
+
+  <record id="action_api_news" model="ir.actions.act_window">
+    <field name="name">News Argus</field>
+    <field name="res_model">api.news</field>
+    <field name="view_mode">list,form</field>
+  </record>
+
+  <!-- NUEVA ACCIÓN: Delivery Methods -->
+  <record id="action_argus_delivery_mode" model="ir.actions.act_window">
+    <field name="name">Delivery Methods</field>
+    <field name="res_model">argus.delivery.mode</field>
+    <field name="view_mode">list,form</field>
+  </record>
+
+  <!-- Acción servidor para importar noticias -->
+  <record id="action_server_importar_noticias_argus" model="ir.actions.server">
+    <field name="name">Import Argus News</field>
+    <field name="model_id" ref="model_api_news"/>
+    <field name="binding_model_id" ref="model_api_news"/>
+    <field name="state">code</field>
+    <field name="code">model.importar_noticias_argus_diarias()</field>
+  </record>
+
+  <record id="action_server_sync_delivery_modes" model="ir.actions.server">
+    <field name="name">Update Delivery Modes</field>
+    <field name="model_id" ref="model_argus_delivery_mode"/>
+    <field name="binding_model_id" ref="model_argus_delivery_mode"/>
+    <field name="state">code</field>
+    <field name="code">model.sudo().action_sync_from_argus()</field>
+  </record>
+
+
+  <!-- MENÚS -->
+
+  <!-- Menú raíz (añadimos web_icon) -->
+  <menuitem id="menu_api_config_root" name="Argus" sequence="1"
+            web_icon="argus,static/description/icon.png"/>
+
+  <!-- Menú de Configuración -->
+  <menuitem id="menu_api_config" name="Configuration"
+            parent="menu_api_config_root"
+            action="action_api_config"
+            sequence="10"/>
+
+  <!-- Menú Precios -->
+  <menuitem id="menu_argus_price_root" name="Price" parent="menu_api_config_root" sequence="20"/>
+
+
+  <!-- Los menús de Product Categories, Subcategories, Region Masters y Region
+       están definidos en argus_region_views.xml junto con sus acciones. -->
+
+  <menuitem id="menu_argus_price" name="Check Prices"
+            parent="menu_argus_price_root"
+            action="action_argus_price"
+            sequence="10"/>
+
+  <!-- NUEVO MENÚ: Latest Prices -->
+  <menuitem id="menu_argus_price_latest" name="Latest Prices"
+            parent="menu_argus_price_root"
+            action="action_argus_price_latest"
+            sequence="15"/>
+            
+  <menuitem id="menu_argus_price_wizard" name="Update Prices"
+            parent="menu_argus_price_root"
+            action="action_argus_price_wizard"
+            sequence="20"/>
+
+  <!-- menu_argus_region está definido en argus_region_views.xml -->
+
+  <!-- Menú Noticias -->
+  <menuitem id="menu_api_news" name="Argus News" parent="menu_api_config_root" sequence="30"/>
+  <menuitem id="menu_api_news_action" name="See News"
+            parent="menu_api_news"
+            action="action_api_news"
+            sequence="10"/>
+  <menuitem id="menu_importar_noticias_argus"
+            name="Import News"
+            parent="menu_api_news"
+            action="action_server_importar_noticias_argus"
+            sequence="20"/>
+
+  <!-- Menú Metadatos -->
+  <menuitem id="menu_argus_metadata_root" name="Metadatos" parent="menu_api_config_root" sequence="40"/>
+
+  <menuitem id="menu_argus_metadata" name="Metadatos"
+            parent="menu_argus_metadata_root"
+            action="action_argus_metadata"
+            sequence="10"/>
+
+  <menuitem id="menu_argus_price_category" name="Categorías"
+            parent="menu_argus_metadata_root"
+            action="action_argus_price_category"
+            sequence="20"/>
+
+  <menuitem id="menu_argus_code_category" name="Mapeos Código-Categoría"
+            parent="menu_argus_metadata_root"
+            action="action_argus_code_category"
+            sequence="30"/>
+
+  <!-- NUEVO MENÚ: Delivery Methods (lista y formulario) -->
+  <menuitem id="menu_argus_delivery_mode_sync_action"
+            name="Update Delivery Modes"
+            parent="menu_argus_metadata_root"
+            action="action_server_sync_delivery_modes"
+            sequence="32"/>
+
+  <!-- La acción action_argus_region ya está definida en argus_region_views.xml -->
+
+</odoo>

@@ -1,0 +1,158 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_fuel_tank_form" model="ir.ui.view">
+        <field name="name">fuel.tank.form</field>
+        <field name="model">fuel.tank</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_debug_stock" string="Debug Stock" type="object" groups="base.group_no_one"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_view_deliveries" type="object" class="oe_stat_button" icon="fa-truck">
+                            <field name="delivery_count" widget="statinfo" string="Deliveries"/>
+                        </button>
+                    </div>
+                    <div class="oe_title">
+
+                        <h1><field name="name" placeholder="Tank Name"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="station_id"/>
+                            <field name="product_id"/>
+                            <field name="location_id"/>
+                            <field name="capacity"/>
+                            <field name="min_stock_alert"/>
+                        </group>
+                        <group>
+                            <field name="current_stock"/>
+                            <field name="state" widget="badge"
+                                decoration-success="state == 'normal'"
+                                decoration-warning="state == 'low'"
+                                decoration-danger="state in ('critical','empty')"/>
+                        </group>
+                    </group>
+                    <field name="notes" placeholder="Notes..."/>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_fuel_tank_list" model="ir.ui.view">
+        <field name="name">fuel.tank.list</field>
+        <field name="model">fuel.tank</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="name"/>
+                <field name="station_id"/>
+                <field name="product_id"/>
+                <field name="location_id"/>
+                <field name="capacity"/>
+                <field name="current_stock"/>
+                <field name="min_stock_alert"/>
+                <field name="state" widget="badge"
+                    decoration-success="state == 'normal'"
+                    decoration-warning="state == 'low'"
+                    decoration-danger="state in ('critical','empty')"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_fuel_tank_kanban" model="ir.ui.view">
+        <field name="name">fuel.tank.kanban</field>
+        <field name="model">fuel.tank</field>
+        <field name="arch" type="xml">
+            <kanban class="o_kanban_mobile">
+                <field name="name"/>
+                <field name="product_id"/>
+                <field name="current_stock"/>
+                <field name="capacity"/>
+                <field name="state"/>
+                <field name="fill_percentage"/>
+                <templates>
+                    <t t-name="kanban-box">
+                        <div class="oe_kanban_global_click oe_kanban_card">
+                            <t t-call="card"/>
+                        </div>
+                    </t>
+                    <t t-name="card">
+                        <div class="oe_kanban_global_click oe_kanban_card">
+                            <div class="o_kanban_record_top">
+                                <div class="o_kanban_record_headings">
+                                    <strong class="o_kanban_record_title"><field name="name"/></strong>
+                                    <div><field name="product_id"/></div>
+                                </div>
+                                <div class="o_dropdown_kanban dropdown">
+                                    <field name="state" widget="label_selection" options="{'classes': {'normal': 'success', 'low': 'warning', 'critical': 'danger', 'empty': 'default'}}"/>
+                                </div>
+                            </div>
+                            <div class="o_kanban_record_bottom mt-3">
+                                <div class="w-100">
+                                    <div class="d-flex justify-content-between mb-1">
+                                        <small><strong>Stock: </strong><field name="current_stock"/> Gal</small>
+                                        <small class="text-muted"><field name="capacity"/> Gal</small>
+                                    </div>
+                                    
+                                    <!-- 3D Tank Visualization -->
+                                    <div class="mt-2 text-center" style="position: relative; width: 100%; height: 80px;">
+                                        <svg viewBox="0 0 200 80" preserveAspectRatio="none" style="width: 100%; height: 100%; filter: drop-shadow(0 2px 4px rgba(0,0,0,0.1));">
+                                            <defs>
+                                                <!-- Cylinder shading -->
+                                                <linearGradient id="tankBody" x1="0" y1="0" x2="0" y2="1">
+                                                    <stop offset="0%" stop-color="#ffffff" stop-opacity="0.9"/>
+                                                    <stop offset="20%" stop-color="#f8f9fa"/>
+                                                    <stop offset="80%" stop-color="#e9ecef"/>
+                                                    <stop offset="100%" stop-color="#ced4da"/>
+                                                </linearGradient>
+                                                <clipPath id="tankClip">
+                                                    <rect x="20" y="5" width="160" height="70" rx="10"/>
+                                                </clipPath>
+                                            </defs>
+                                            
+                                            <!-- Main tank body background -->
+                                            <rect x="20" y="5" width="160" height="70" rx="10" fill="url(#tankBody)" stroke="#adb5bd" stroke-width="1.5"/>
+                                            <ellipse cx="20" cy="40" rx="6" ry="35" fill="url(#tankBody)" stroke="#adb5bd" stroke-width="1.5"/>
+                                            
+                                            <!-- Liquid Fill -->
+                                            <g clip-path="url(#tankClip)">
+                                                <rect x="20" y="5" t-attf-width="#{record.fill_percentage.raw_value * 1.6}" height="70" 
+                                                      t-attf-class="#{record.state.raw_value == 'critical' or record.state.raw_value == 'empty' ? 'text-danger' : (record.state.raw_value == 'low' ? 'text-warning' : 'text-success')}" 
+                                                      fill="currentColor" opacity="0.85"/>
+                                                
+                                                <!-- Liquid specular highlight -->
+                                                <rect x="20" y="5" width="160" height="15" fill="#ffffff" opacity="0.3"/>
+                                            </g>
+
+                                            <!-- Right end cap -->
+                                            <ellipse cx="180" cy="40" rx="6" ry="35" fill="none" stroke="#adb5bd" stroke-width="1.5"/>
+                                        </svg>
+                                        
+                                        <!-- Percentage Overlay -->
+                                        <div style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 1.15em; color: #212529; text-shadow: 1px 1px 0 rgba(255,255,255,0.7);">
+                                            <t t-esc="Math.round(record.fill_percentage.raw_value)"/>%
+                                        </div>
+                                    </div>
+                                    
+                                </div>
+                            </div>
+                        </div>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <record id="action_fuel_tank" model="ir.actions.act_window">
+        <field name="name">Tanks</field>
+        <field name="res_model">fuel.tank</field>
+        <field name="view_mode">kanban,list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Register your first fuel tank</p>
+        </field>
+    </record>
+
+</odoo>

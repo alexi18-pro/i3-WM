@@ -1,0 +1,8 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_fueltrack_config,fueltrack.config,model_fueltrack_config,,1,1,1,1
+access_fueltrack_price,fueltrack.price,model_fueltrack_price,,1,1,1,1
+access_fueltrack_news,fueltrack.news,model_fueltrack_news,,1,1,1,1
+access_fueltrack_sync_log,fueltrack.sync.log,model_fueltrack_sync_log,,1,1,1,1
+access_fueltrack_sync_wizard,fueltrack.sync.wizard,model_fueltrack_sync_wizard,,1,1,1,1
+access_fueltrack_price_history,fueltrack.price.history,model_fueltrack_price_history,,1,1,1,1
+access_fueltrack_rack_price,fueltrack.rack.price,model_fueltrack_rack_price,,1,1,1,1

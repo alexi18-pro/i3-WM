@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Tree View -->
+    <record id="view_fuel_retail_price_mirror_tree" model="ir.ui.view">
+        <field name="name">fuel.retail.price.mirror.tree</field>
+        <field name="model">fuel.retail.price.mirror</field>
+        <field name="arch" type="xml">
+            <list string="Retail Price Mirrors" decoration-success="is_auto_sync==True" decoration-muted="is_auto_sync==False">
+                <field name="name" invisible="True"/>
+                <field name="fueltrack_price_id"/>
+                <field name="region_name" optional="show"/>
+                <field name="suggested_price" widget="monetary"/>
+                <field name="product_id"/>
+                <field name="current_product_price" widget="monetary" optional="hide"/>
+                <field name="current_product_cost" widget="monetary"/>
+                <field name="sync_sale_price" optional="hide"/>
+                <field name="sync_cost_price"/>
+                <field name="is_auto_sync" widget="boolean_toggle"/>
+                <field name="last_sync_date"/>
+                <button name="action_sync_now" string="Sync Now" type="object" icon="fa-refresh" class="btn-primary" invisible="is_auto_sync==True"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- Form View -->
+    <record id="view_fuel_retail_price_mirror_form" model="ir.ui.view">
+        <field name="name">fuel.retail.price.mirror.form</field>
+        <field name="model">fuel.retail.price.mirror</field>
+        <field name="arch" type="xml">
+            <form string="Retail Price Mirror">
+                <header>
+                    <button name="action_sync_now" string="Sync Now" type="object" class="oe_highlight"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <h1>
+                            <field name="name" readonly="True"/>
+                        </h1>
+                    </div>
+                    <group>
+                        <group string="FuelTrack Source">
+                            <field name="fueltrack_price_id" options="{'no_create': True}"/>
+                            <field name="region_name" placeholder="e.g. NY Harbor (Future Use)"/>
+                            <field name="suggested_price" widget="monetary"/>
+                        </group>
+                        <group string="Internal Product">
+                            <field name="product_id"/>
+                            <field name="current_product_price" widget="monetary"/>
+                            <field name="current_product_cost" widget="monetary"/>
+                        </group>
+                    </group>
+                    <group>
+                        <group string="Automation">
+                            <field name="sync_sale_price"/>
+                            <field name="sync_cost_price"/>
+                            <field name="is_auto_sync" widget="boolean_toggle"/>
+                            <field name="last_sync_date"/>
+                        </group>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <!-- Action -->
+    <record id="action_fuel_retail_price_mirror" model="ir.actions.act_window">
+        <field name="name">Retail Prices Sync</field>
+        <field name="res_model">fuel.retail.price.mirror</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Create a new Price Sync
+            </p>
+            <p>
+                Link a FuelTrack commodity with your internal products to keep prices updated automatically.
+            </p>
+        </field>
+    </record>
+
+</odoo>

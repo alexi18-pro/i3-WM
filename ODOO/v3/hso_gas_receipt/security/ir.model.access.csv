@@ -1,0 +1,5 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_hso_gas_receipt_user,hso.gas.receipt.user,model_hso_gas_receipt,hso_gas_receipt.group_gas_receipt_user,1,1,1,0
+access_hso_gas_receipt_line_user,hso.gas.receipt.line.user,model_hso_gas_receipt_line,hso_gas_receipt.group_gas_receipt_user,1,1,1,0
+access_hso_gas_receipt_manager,hso.gas.receipt.manager,model_hso_gas_receipt,hso_gas_receipt.group_gas_receipt_manager,1,1,1,1
+access_hso_gas_receipt_line_manager,hso.gas.receipt.line.manager,model_hso_gas_receipt_line,hso_gas_receipt.group_gas_receipt_manager,1,1,1,1

@@ -1,0 +1,3 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_tms_load,tms.load,model_tms_load,base.group_user,1,1,1,1
+access_tms_load_line,tms.load.line,model_tms_load_line,base.group_user,1,1,1,1

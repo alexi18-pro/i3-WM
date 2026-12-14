@@ -1,0 +1,136 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Tree View -->
+    <record id="view_hso_gas_receipt_tree" model="ir.ui.view">
+        <field name="name">hso.gas.receipt.tree</field>
+        <field name="model">hso.gas.receipt</field>
+        <field name="arch" type="xml">
+            <list string="Gas Receipts">
+                <field name="name"/>
+                <field name="partner_id"/>
+                <field name="date"/>
+                <field name="amount_total" sum="Total Amount" widget="monetary"/>
+                <field name="state" widget="badge" decoration-info="state == 'draft'" decoration-success="state == 'confirmed'"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- Form View -->
+    <record id="view_hso_gas_receipt_form" model="ir.ui.view">
+        <field name="name">hso.gas.receipt.form</field>
+        <field name="model">hso.gas.receipt</field>
+        <field name="arch" type="xml">
+            <form string="Gas Receipt">
+                <header>
+                    <button name="action_confirm" string="Confirm" type="object" invisible="state != 'draft'" class="oe_highlight"/>
+                    <button name="action_cancel" string="Cancel" type="object" invisible="state != 'confirmed'"/>
+                    <button name="action_draft" string="Set to Draft" type="object" invisible="state != 'cancelled'"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,confirmed,cancelled"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <h1>
+                            <field name="name" readonly="1"/>
+                        </h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="partner_id" widget="res_partner_many2one" context="{'res_partner_search_mode': 'customer', 'show_address': 1, 'default_is_company': True}" options='{"always_reload": True}'/>
+                            <field name="dealer"/>
+                            <field name="order_no"/>
+                            <field name="delivered_by"/>
+                        </group>
+                        <group>
+                            <field name="date"/>
+                            <field name="payment_type" widget="radio" options="{'horizontal': true}"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                            <field name="currency_id" invisible="1"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Receipt Lines" name="lines">
+                            <field name="line_ids" mode="list,kanban">
+                                <list editable="bottom">
+                                    <field name="sequence" widget="handle"/>
+                                    <field name="product_id" options="{'no_create_edit': True}"/>
+                                    <field name="product_uom_id" groups="uom.group_uom" domain="[('category_id', '=', product_id.uom_id.category_id)]" options="{'no_create_edit': True}"/>
+                                    <field name="name"/>
+                                    <field name="quantity"/>
+                                    <field name="price_unit"/>
+                                    <field name="tax_ids" widget="many2many_tags"/>
+                                    <field name="price_subtotal" sum="Subtotal" widget="monetary"/>
+                                </list>
+                            </field>
+                            <group name="note_group" col="6" class="mt-2 mt-md-0">
+                                <group col="4">
+                                </group>
+                                <group class="oe_subtotal_footer oe_right" col="2" name="receipt_total">
+                                    <field name="amount_untaxed" widget='monetary' options="{'currency_field': 'currency_id'}"/>
+                                    <field name="amount_tax" widget='monetary' options="{'currency_field': 'currency_id'}"/>
+                                    <div class="oe_subtotal_footer_separator oe_inline o_td_label">
+                                        <label for="amount_total" />
+                                    </div>
+                                    <field name="amount_total" nolabel="1" class="oe_subtotal_footer_separator" widget='monetary' options="{'currency_field': 'currency_id'}"/>
+                                </group>
+                                <div class="oe_clear"/>
+                            </group>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <!-- Search View -->
+    <record id="view_hso_gas_receipt_search" model="ir.ui.view">
+        <field name="name">hso.gas.receipt.search</field>
+        <field name="model">hso.gas.receipt</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="partner_id"/>
+                <field name="dealer"/>
+                <filter string="Draft" name="draft" domain="[('state','=','draft')]"/>
+                <filter string="Confirmed" name="confirmed" domain="[('state','=','confirmed')]"/>
+                <group expand="0" string="Group By">
+                    <filter string="Customer" name="partner" context="{'group_by':'partner_id'}"/>
+                    <filter string="Status" name="status" context="{'group_by':'state'}"/>
+                    <filter string="Date" name="date" context="{'group_by':'date'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <!-- Action -->
+    <record id="action_hso_gas_receipt" model="ir.actions.act_window">
+        <field name="name">Gas Receipts</field>
+        <field name="type">ir.actions.act_window</field>
+        <field name="res_model">hso.gas.receipt</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="view_hso_gas_receipt_search"/>
+        <field name="help" type="html">
+          <p class="o_view_nocontent_smiling_face">
+            Create your first gas receipt!
+          </p>
+        </field>
+    </record>
+
+    <!-- Menus -->
+    <menuitem id="menu_hso_gas_receipt_root" 
+              name="Gas Receipts" 
+              web_icon="hso_gas_receipt,static/description/icon.png"
+              groups="hso_gas_receipt.group_gas_receipt_user"
+              sequence="1"/>
+
+    <menuitem id="menu_hso_gas_receipt_main"
+              name="Receipts"
+              parent="menu_hso_gas_receipt_root"
+              sequence="10"/>
+
+    <menuitem id="menu_hso_gas_receipt_action"
+              name="All Receipts"
+              parent="menu_hso_gas_receipt_main"
+              action="action_hso_gas_receipt"
+              sequence="10"/>
+</odoo>

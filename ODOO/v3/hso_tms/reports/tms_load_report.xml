@@ -1,0 +1,205 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Report Action -->
+    <record id="action_report_tms_load" model="ir.actions.report">
+        <field name="name">TMS Dispatch</field>
+        <field name="model">tms.load</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">hso_tms.report_tms_load_document</field>
+        <field name="report_file">hso_tms.report_tms_load_document</field>
+        <field name="binding_model_id" ref="model_tms_load"/>
+        <field name="binding_type">report</field>
+    </record>
+
+    <!-- Report Template -->
+    <template id="report_tms_load_document">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="o">
+                <t t-call="web.external_layout">
+                    <div class="page">
+                        <style>
+                            .tms-header {
+                                background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+                                color: white;
+                                padding: 30px;
+                                border-radius: 10px;
+                                margin-bottom: 30px;
+                            }
+                            .tms-title {
+                                font-size: 32px;
+                                font-weight: bold;
+                                margin-bottom: 10px;
+                            }
+                            .status-badge {
+                                display: inline-block;
+                                padding: 8px 20px;
+                                border-radius: 20px;
+                                font-weight: bold;
+                                font-size: 14px;
+                                text-transform: uppercase;
+                            }
+                            .status-draft { background: #e3f2fd; color: #1976d2; }
+                            .status-tendered { background: #fff3e0; color: #f57c00; }
+                            .status-in_transit { background: #fff9c4; color: #f9a825; }
+                            .status-delivered { background: #e8f5e9; color: #388e3c; }
+                            .status-cancel { background: #ffebee; color: #d32f2f; }
+                            .info-section {
+                                background: #f8f9fa;
+                                padding: 20px;
+                                border-radius: 8px;
+                                margin-bottom: 20px;
+                                border-left: 4px solid #667eea;
+                            }
+                            .info-label {
+                                font-weight: bold;
+                                color: #667eea;
+                                font-size: 12px;
+                                text-transform: uppercase;
+                                margin-bottom: 5px;
+                            }
+                            .info-value {
+                                font-size: 16px;
+                                color: #333;
+                            }
+                            .products-table {
+                                width: 100%;
+                                border-collapse: collapse;
+                                margin-top: 20px;
+                            }
+                            .products-table thead {
+                                background: #667eea;
+                                color: white;
+                            }
+                            .products-table th {
+                                padding: 12px;
+                                text-align: left;
+                                font-weight: bold;
+                            }
+                            .products-table td {
+                                padding: 12px;
+                                border-bottom: 1px solid #e0e0e0;
+                            }
+                            .products-table tbody tr:nth-child(even) {
+                                background: #f8f9fa;
+                            }
+                            .section-title {
+                                font-size: 20px;
+                                font-weight: bold;
+                                color: #667eea;
+                                margin-top: 30px;
+                                margin-bottom: 15px;
+                                border-bottom: 2px solid #667eea;
+                                padding-bottom: 10px;
+                            }
+                            .icon {
+                                margin-right: 8px;
+                            }
+                        </style>
+
+                        <!-- Header -->
+                        <div class="tms-header">
+                            <div class="tms-title">
+                                🚚 TMS DISPATCH
+                            </div>
+                            <div style="font-size: 24px; margin-bottom: 15px;">
+                                <span t-field="o.name"/>
+                            </div>
+                            <div>
+                                <span class="status-badge" t-attf-class="status-badge status-#{o.state}">
+                                    <t t-if="o.state == 'draft'">Draft</t>
+                                    <t t-if="o.state == 'tendered'">Dispatched</t>
+                                    <t t-if="o.state == 'in_transit'">In Transit</t>
+                                    <t t-if="o.state == 'delivered'">Delivered</t>
+                                    <t t-if="o.state == 'cancel'">Cancelled</t>
+                                </span>
+                            </div>
+                        </div>
+
+                        <!-- Customer Information -->
+                        <div class="section-title">
+                            <span class="icon">👤</span> CUSTOMER INFORMATION
+                        </div>
+                        <div class="row">
+                            <div class="col-6">
+                                <div class="info-section">
+                                    <div class="info-label">Customer</div>
+                                    <div class="info-value">
+                                        <span t-field="o.customer_id.name"/>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-6">
+                                <div class="info-section">
+                                    <div class="info-label">Sales Order</div>
+                                    <div class="info-value">
+                                        <span t-field="o.origin_so_id.name"/>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="info-section">
+                            <div class="info-label">📍 Delivery Address</div>
+                            <div class="info-value">
+                                <span t-field="o.delivery_info"/>
+                            </div>
+                        </div>
+
+                        <!-- Transport Information -->
+                        <div class="section-title">
+                            <span class="icon">🚛</span> TRANSPORT INFORMATION
+                        </div>
+                        <div class="row">
+                            <div class="col-6">
+                                <div class="info-section">
+                                    <div class="info-label">Vehicle</div>
+                                    <div class="info-value">
+                                        <span t-field="o.vehicle_id.name"/>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-6">
+                                <div class="info-section">
+                                    <div class="info-label">Driver</div>
+                                    <div class="info-value">
+                                        <span t-field="o.driver_id.name"/>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Products -->
+                        <div class="section-title">
+                            <span class="icon">📦</span> PRODUCTS
+                        </div>
+                        <table class="products-table">
+                            <thead>
+                                <tr>
+                                    <th style="width: 50%;">Product</th>
+                                    <th style="width: 25%; text-align: right;">Quantity</th>
+                                    <th style="width: 25%;">Unit</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr t-foreach="o.line_ids" t-as="line">
+                                    <td><span t-field="line.product_id.name"/></td>
+                                    <td style="text-align: right;">
+                                        <span t-field="line.quantity"/>
+                                    </td>
+                                    <td><span t-field="line.uom_id.name"/></td>
+                                </tr>
+                            </tbody>
+                        </table>
+
+                        <!-- Footer Note -->
+                        <div style="margin-top: 50px; padding: 20px; background: #f8f9fa; border-radius: 8px; text-align: center; color: #666;">
+                            <p style="margin: 0; font-size: 14px;">
+                                This document is a printed representation of the TMS Dispatch.
+                            </p>
+                        </div>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+</odoo>

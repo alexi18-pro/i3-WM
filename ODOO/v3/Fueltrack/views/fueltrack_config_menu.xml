@@ -1,0 +1,185 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+  <!-- ==================== ACTIONS ==================== -->
+  
+  <record id="action_fueltrack_config" model="ir.actions.act_window">
+    <field name="name">Configuration</field>
+    <field name="res_model">fueltrack.config</field>
+    <field name="view_mode">list,form</field>
+  </record>
+
+  <record id="action_fueltrack_price" model="ir.actions.act_window">
+    <field name="name">Commodity Prices</field>
+    <field name="res_model">fueltrack.price</field>
+    <field name="view_mode">list,form</field>
+  </record>
+
+  <record id="action_fueltrack_news" model="ir.actions.act_window">
+    <field name="name">Market Intelligence</field>
+    <field name="res_model">fueltrack.news</field>
+    <field name="view_mode">list,form</field>
+  </record>
+
+  <record id="action_fueltrack_sync_log" model="ir.actions.act_window">
+    <field name="name">Sync History</field>
+    <field name="res_model">fueltrack.sync.log</field>
+    <field name="view_mode">list,form</field>
+  </record>
+
+  <record id="action_fueltrack_sync_wizard" model="ir.actions.act_window">
+    <field name="name">Manual Sync</field>
+    <field name="res_model">fueltrack.sync.wizard</field>
+    <field name="view_mode">form</field>
+    <field name="target">new</field>
+  </record>
+
+
+  <!-- Actions by Source -->
+  <record id="action_fueltrack_price_fred" model="ir.actions.act_window">
+    <field name="name">FRED Prices</field>
+    <field name="res_model">fueltrack.price</field>
+    <field name="view_mode">list,form</field>
+    <field name="domain">[('source', 'ilike', 'FRED')]</field>
+  </record>
+
+  <record id="action_fueltrack_price_yahoo" model="ir.actions.act_window">
+    <field name="name">Yahoo Finance Prices</field>
+    <field name="res_model">fueltrack.price</field>
+    <field name="view_mode">list,form</field>
+    <field name="domain">[('source', 'ilike', 'Yahoo')]</field>
+  </record>
+
+  <record id="action_fueltrack_news_eia" model="ir.actions.act_window">
+    <field name="name">EIA Reports</field>
+    <field name="res_model">fueltrack.news</field>
+    <field name="view_mode">list,form</field>
+    <field name="domain">[('source', 'ilike', 'EIA')]</field>
+  </record>
+
+  <record id="action_fueltrack_price_eia" model="ir.actions.act_window">
+    <field name="name">EIA Prices</field>
+    <field name="res_model">fueltrack.price</field>
+    <field name="view_mode">list,form</field>
+    <field name="domain">[('source', 'ilike', 'EIA')]</field>
+  </record>
+
+  <record id="action_fueltrack_price_oilprice" model="ir.actions.act_window">
+    <field name="name">OilPrice</field>
+    <field name="res_model">fueltrack.price</field>
+    <field name="view_mode">list,form</field>
+    <field name="domain">[('source', 'ilike', 'OilPrice')]</field>
+  </record>
+
+  <record id="action_fueltrack_price_otc" model="ir.actions.act_window">
+    <field name="name">OTC Prices</field>
+    <field name="res_model">fueltrack.price</field>
+    <field name="view_mode">list,form</field>
+    <field name="domain">[('source', 'ilike', 'OTC')]</field>
+  </record>
+
+  <record id="action_fueltrack_price_history" model="ir.actions.act_window">
+    <field name="name">Price History</field>
+    <field name="res_model">fueltrack.price.history</field>
+    <field name="view_mode">list,form</field>
+  </record>
+
+  <!-- ==================== MENUS ==================== -->
+
+  <!-- Main Menu -->
+  <menuitem id="menu_fueltrack_root" 
+            name="FuelTrack" 
+            sequence="10"
+            web_icon="Fueltrack,static/description/icon.png"/>
+
+  <!-- Data Menu -->
+  <menuitem id="menu_fueltrack_data" 
+            name="Data" 
+            parent="menu_fueltrack_root" 
+            sequence="10"/>
+
+  <menuitem id="menu_fueltrack_price" 
+            name="All Commodity Prices"
+            parent="menu_fueltrack_data"
+            action="action_fueltrack_price"
+            sequence="10"/>
+            
+  <menuitem id="menu_fueltrack_price_fred" 
+            name="FRED Prices"
+            parent="menu_fueltrack_data"
+            action="action_fueltrack_price_fred"
+            sequence="11"/>
+
+  <menuitem id="menu_fueltrack_price_yahoo" 
+            name="Yahoo Finance"
+            parent="menu_fueltrack_data"
+            action="action_fueltrack_price_yahoo"
+            sequence="12"/>
+
+  <menuitem id="menu_fueltrack_price_eia" 
+            name="EIA Prices"
+            parent="menu_fueltrack_data"
+            action="action_fueltrack_price_eia"
+            sequence="13"/>
+
+  <menuitem id="menu_fueltrack_price_oilprice" 
+            name="OilPrice"
+            parent="menu_fueltrack_data"
+            action="action_fueltrack_price_oilprice"
+            sequence="14"/>
+
+  <menuitem id="menu_fueltrack_price_otc" 
+            name="OTC Prices"
+            parent="menu_fueltrack_data"
+            action="action_fueltrack_price_otc"
+            sequence="15"/>
+
+  <menuitem id="menu_fueltrack_price_history" 
+            name="Price History"
+            parent="menu_fueltrack_data"
+            action="action_fueltrack_price_history"
+            sequence="25"/>
+
+  <menuitem id="menu_fueltrack_news" 
+            name="All Market Intelligence"
+            parent="menu_fueltrack_data"
+            action="action_fueltrack_news"
+            sequence="20"/>
+
+  <menuitem id="menu_fueltrack_news_eia" 
+            name="EIA Reports"
+            parent="menu_fueltrack_data"
+            action="action_fueltrack_news_eia"
+            sequence="21"/>
+
+  <!-- Operations Menu -->
+  <menuitem id="menu_fueltrack_operations" 
+            name="Operations" 
+            parent="menu_fueltrack_root" 
+            sequence="20"/>
+
+  <menuitem id="menu_fueltrack_sync_wizard" 
+            name="Manual Sync"
+            parent="menu_fueltrack_operations"
+            action="action_fueltrack_sync_wizard"
+            sequence="10"/>
+            
+  <menuitem id="menu_fueltrack_sync_log" 
+            name="Sync History"
+            parent="menu_fueltrack_operations"
+            action="action_fueltrack_sync_log"
+            sequence="20"/>
+
+  <!-- Configuration Menu -->
+  <menuitem id="menu_fueltrack_config_root" 
+            name="Configuration" 
+            parent="menu_fueltrack_root" 
+            sequence="100"/>
+
+  <menuitem id="menu_fueltrack_config" 
+            name="Settings"
+            parent="menu_fueltrack_config_root"
+            action="action_fueltrack_config"
+            sequence="10"/>
+
+</odoo>

@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <!-- action_argus_region_master definido en argus_region_views.xml -->
+
+
+    <record id="view_argus_region_master_list" model="ir.ui.view">
+        <field name="name">argus.region.master.list</field>
+        <field name="model">argus.region.master</field>
+        <field name="arch" type="xml">
+            <list>
+                <!-- CORRECCIÓN: Usar 'name', que es el único campo del modelo -->
+                <field name="name"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_argus_region_master_form" model="ir.ui.view">
+        <field name="name">argus.region.master.form</field>
+        <field name="model">argus.region.master</field>
+        <field name="arch" type="xml">
+            <form string="Region Master">
+                <sheet>
+                    <group>
+                        <!-- CORRECCIÓN: Usar 'name', que es el único campo del modelo -->
+                        <field name="name"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+</odoo>

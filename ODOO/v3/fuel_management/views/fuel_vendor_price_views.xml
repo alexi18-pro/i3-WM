@@ -1,0 +1,187 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    
+
+
+    <!-- Kanban View (Modern UI) -->
+    <record id="view_fuel_vendor_price_kanban" model="ir.ui.view">
+        <field name="name">fuel.vendor.price.kanban</field>
+        <field name="model">fuel.vendor.price</field>
+        <field name="arch" type="xml">
+            <kanban class="o_kanban_mobile" sample="1">
+                <field name="name"/>
+                <field name="station_id"/>
+                <field name="vendor_id"/>
+                <field name="product_id"/>
+                <field name="date"/>
+                <field name="total_landed"/>
+                <field name="currency_id"/>
+                <field name="weighted_cost"/>
+                <templates>
+                    <t t-name="card">
+                        <div t-attf-class="oe_kanban_global_click oe_kanban_card shadow-sm border-0 rounded-3 mb-2">
+                            <div class="o_kanban_record_top">
+                                <div class="o_kanban_record_headings">
+                                    <strong class="o_kanban_record_title text-primary fs-5">
+                                        <field name="station_id"/> - <field name="product_id"/>
+                                    </strong>
+                                </div>
+                                <span class="badge rounded-pill text-bg-info">
+                                    <field name="date"/>
+                                </span>
+                            </div>
+                            <div class="o_kanban_record_body mt-2">
+                                <div><i class="fa fa-truck text-muted me-1"/> <field name="vendor_id"/></div>
+                                <div class="mt-1"><i class="fa fa-tint text-muted me-1"/> <field name="purchased_gallons"/> Gals</div>
+                            </div>
+                            <hr class="mt-2 mb-2"/>
+                            <div class="o_kanban_record_bottom">
+                                <div class="oe_kanban_bottom_left">
+                                    <span class="text-muted small"><field name="name"/></span>
+                                </div>
+                                <div class="oe_kanban_bottom_right">
+                                    <strong class="text-success fs-6"><field name="total_landed" widget="monetary" options="{'currency_field': 'currency_id'}"/></strong>
+                                </div>
+                            </div>
+                        </div>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <!-- Tree View (Matching Excel, Prettier) -->
+    <record id="view_fuel_vendor_price_tree" model="ir.ui.view">
+        <field name="name">fuel.vendor.price.list</field>
+        <field name="model">fuel.vendor.price</field>
+        <field name="arch" type="xml">
+            <list string="Vendor Prices" editable="top" default_order="date desc, station_id, vendor_id">
+                <field name="name" readonly="True" decoration-bf="1" decoration-muted="1"/>
+                <field name="station_id" optional="show" widget="badge" decoration-success="True"/>
+                <field name="vendor_id" optional="show" widget="badge" decoration-warning="True"/>
+                <field name="product_id" widget="badge" decoration-info="True"/>
+                <field name="date"/>
+                <field name="purchased_gallons" sum="Total Gallons"/>
+                <field name="weighted_cost" readonly="True" decoration-bf="1" decoration-info="True" widget="monetary" options="{'currency_field': 'currency_id'}"/>
+                <field name="total_product_cost" sum="Total Product Cost" widget="monetary" options="{'currency_field': 'currency_id'}"/>
+                <field name="total_freight" sum="Total Freight" widget="monetary" options="{'currency_field': 'currency_id'}"/>
+                <field name="total_landed" readonly="True" decoration-bf="1" decoration-success="True" sum="Total Landed" widget="monetary" options="{'currency_field': 'currency_id'}"/>
+                
+                <field name="currency_id" column_invisible="True"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- Form View (Prettier Layout) -->
+    <record id="view_fuel_vendor_price_form" model="ir.ui.view">
+        <field name="name">fuel.vendor.price.form</field>
+        <field name="model">fuel.vendor.price</field>
+        <field name="arch" type="xml">
+            <form string="Vendor Price">
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_view_invoices" type="object" class="oe_stat_button" icon="fa-pencil-square-o" invisible="invoice_count == 0">
+                            <field name="invoice_count" widget="statinfo" string="Invoices"/>
+                        </button>
+                    </div>
+                    <div class="oe_title mb-4">
+                        <h1 class="text-primary">
+                            <field name="name" readonly="True"/>
+                        </h1>
+                    </div>
+                    <group>
+                        <field name="currency_id" invisible="True"/>
+                        <group string="Configuration">
+                            <field name="station_id" widget="selection"/>
+                            <field name="vendor_id" widget="selection"/>
+                            <field name="product_id" widget="selection"/>
+                            <field name="date"/>
+                        </group>
+                        <group string="Financials">
+                            <field name="purchased_gallons"/>
+                            <field name="total_product_cost" widget="monetary" options="{'currency_field': 'currency_id'}"/>
+                            <field name="total_freight" widget="monetary" options="{'currency_field': 'currency_id'}"/>
+                        </group>
+                    </group>
+                    
+                    <hr class="mt-4 mb-4"/>
+                    
+                    <div class="row text-center">
+                        <div class="col-6 border-end">
+                            <h4 class="text-muted mb-2">Total Landed</h4>
+                            <h2 class="text-success"><field name="total_landed" widget="monetary" options="{'currency_field': 'currency_id'}"/></h2>
+                        </div>
+                        <div class="col-6">
+                            <h4 class="text-muted mb-2">Weighted Cost ($/Gal)</h4>
+                            <h2 class="text-info"><field name="weighted_cost" widget="monetary" options="{'currency_field': 'currency_id'}"/></h2>
+                        </div>
+                    </div>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <!-- Graph View (Dashboard) -->
+    <record id="view_fuel_vendor_price_graph" model="ir.ui.view">
+        <field name="name">fuel.vendor.price.graph</field>
+        <field name="model">fuel.vendor.price</field>
+        <field name="arch" type="xml">
+            <graph string="Price Trends Dashboard" type="line" sample="1">
+                <field name="date" type="row" interval="day"/>
+                <field name="product_id" type="col"/>
+                <field name="weighted_cost" type="measure"/>
+            </graph>
+        </field>
+    </record>
+
+    <!-- Pivot View (Dashboard / Accounting) -->
+    <record id="view_fuel_vendor_price_pivot" model="ir.ui.view">
+        <field name="name">fuel.vendor.price.pivot</field>
+        <field name="model">fuel.vendor.price</field>
+        <field name="arch" type="xml">
+            <pivot string="Financial Dashboard" sample="1" disable_linking="True">
+                <field name="station_id" type="row"/>
+                <field name="vendor_id" type="row"/>
+                <field name="product_id" type="row"/>
+                <field name="date" type="col" interval="day"/>
+                
+                <field name="purchased_gallons" type="measure"/>
+                <field name="total_product_cost" type="measure"/>
+                <field name="total_freight" type="measure"/>
+                <field name="total_landed" type="measure"/>
+            </pivot>
+        </field>
+    </record>
+
+    <!-- Action -->
+    <record id="action_fuel_vendor_price" model="ir.actions.act_window">
+        <field name="name">Prices &amp; Costs Dashboard</field>
+        <field name="res_model">fuel.vendor.price</field>
+        <field name="view_mode">list,graph,kanban,pivot,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Record your first fuel cost entry!
+            </p>
+            <p>
+                Track prices, freight, and landed costs over time for your stations and vendors.
+                Use the Pivot, Graph, and Kanban views for an advanced accounting dashboard.
+            </p>
+        </field>
+    </record>
+
+    <!-- Search View (For dynamic dashboarding / filtering) -->
+    <record id="view_fuel_vendor_price_search" model="ir.ui.view">
+        <field name="name">fuel.vendor.price.search</field>
+        <field name="model">fuel.vendor.price</field>
+        <field name="arch" type="xml">
+            <search string="Vendor Prices Search">
+                <field name="name" string="Cost Key"/>
+                <field name="station_id"/>
+                <field name="vendor_id"/>
+                <field name="product_id"/>
+                <field name="date"/>
+            </search>
+        </field>
+    </record>
+
+</odoo>

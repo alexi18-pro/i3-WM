@@ -1,0 +1,94 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <!-- Aged Payable & Aged Receivable only: render a clean 2-column header (logo left, company info right).
+         Important: we hide ONLY the original blocks (env.company.*), to avoid hiding our inserted ones. -->
+    <template id="company_information_inherit_aged_payable_logo"
+              inherit_id="account_reports.company_information"
+              name="Company Information - Aged Payable/Receivable logo aligned (fixed)">
+
+        <!-- Insert our aligned block for Aged Payable -->
+        <xpath expr="//t[@t-set='company_names']" position="before">
+                        <t t-set="hso_report_id" t-value="options.get('report_id')"/>
+            <t t-set="hso_rep_ap" t-value="env.ref('account_reports.aged_payable_report', False)"/>
+            <t t-set="hso_rep_ar" t-value="env.ref('account_reports.aged_receivable_report', False)"/>
+            <t t-set="hso_rep_cs" t-value="
+                env.ref('account_reports.customer_statement_report', False)
+                or env.ref('account_reports.customer_statement', False)
+                or env.ref('account_reports.customer_statements_report', False)
+                or env.ref('account_reports.customer_statements', False)
+                or env.ref('account_reports.partner_customer_statement_report', False)
+                or env.ref('account_reports.partner_customer_statement', False)
+            "/>
+            <t t-set="hso_is_target_report"
+               t-value="(hso_rep_ap and hso_report_id == hso_rep_ap.id)
+                     or (hso_rep_ar and hso_report_id == hso_rep_ar.id)
+                     or (hso_rep_cs and hso_report_id == hso_rep_cs.id)"/>
+            <t t-if="hso_is_target_report">
+                <t t-set="company_names" t-value="[]"/>
+                <t t-set="company_id"
+                   t-value="(options.get('companies') and options['companies'][0].get('id')) or env.company.id"/>
+                <!-- Force real binary for logo fields (avoid bin_size=True contexts) -->
+                <t t-set="c" t-value="env['res.company'].with_context(bin_size=False).browse(company_id)"/>
+                <t t-set="logo_bin" t-value="c.logo or c.logo_web"/>
+                <t t-set="hso_company_names" t-value="[company['name'] for company in (options.get('companies') or [])]"/>
+
+                <table style="width: 100%; border-collapse: collapse; margin-bottom: 6px;">
+                    <tr>
+                        <td style="width: 260px; vertical-align: middle; text-align: center; padding-right: 14px;">
+                            <img t-if="logo_bin"
+                                 t-att-src="image_data_uri(logo_bin)"
+                                 alt="Logo"
+                                 style="display:block; margin: 0 auto; height: auto; max-height: 85px; max-width: 240px;"/>
+                        </td>
+                        <td style="vertical-align: middle; padding-left: 8px;">
+                            <div t-if="hso_company_names" style="font-weight: 600;" t-out="', '.join(hso_company_names)"/>
+                            <address class="mb-0 o_text_muted"
+                                     t-field="c.partner_id"
+                                     t-options='{"widget": "contact", "fields": ["address"], "no_marker": True}'/>
+                            <div class="o_text_muted" style="margin-top: 2px;">
+                                <t t-if="options.get('tax_unit', 'company_only') == 'company_only'">
+                                    <t t-if="c.account_fiscal_country_id.vat_label" t-out="c.account_fiscal_country_id.vat_label + ':'"/>
+                                    <t t-else="">Tax ID:</t>
+                                    <t t-out="c.vat"/>
+                                </t>
+                                <t t-else="">
+                                    Tax ID: <t t-out="env['account.tax.unit'].browse(options.get('tax_unit')).vat"/>
+                                </t>
+                            </div>
+                        </td>
+                    </tr>
+                </table>
+            </t>
+        </xpath>
+
+        
+        <!-- Hide the original company name line (prevents join(None) when company_names is not set) -->
+        <xpath expr="//div[@t-out and contains(@t-out, &quot;join(company_names)&quot;)]" position="attributes">
+            <attribute name="t-if">not hso_is_target_report</attribute>
+        </xpath>
+
+        <!-- Hide the original company name block for Aged Payable (this one is safe to target) -->
+        <xpath expr="//t[@t-set='company_names']" position="attributes">
+            <attribute name="t-if">not hso_is_target_report</attribute>
+        </xpath>
+
+        <!-- Hide ONLY the original address (env.company.partner_id), not our inserted one -->
+        <xpath expr="//address[contains(@t-field, 'env.company.partner_id')]" position="attributes">
+            <attribute name="t-if">not hso_is_target_report</attribute>
+        </xpath>
+
+        <!-- Hide ONLY the original VAT block (the one that outputs env.company.vat) -->
+        <xpath expr="//t[@t-if=&quot;options.get('tax_unit', 'company_only') == 'company_only'&quot;][.//t[contains(@t-out, 'env.company.vat')]]"
+               position="attributes">
+            <attribute name="t-if">not hso_is_target_report and options.get('tax_unit', 'company_only') == 'company_only'</attribute>
+        </xpath>
+
+        <!-- Replace ONLY the original VAT t-else (the one right after the env.company.vat block) -->
+        <xpath expr="//t[.//t[contains(@t-out, 'env.company.vat')]]/following-sibling::t[1][@t-else]" position="replace">
+            <t t-if="not hso_is_target_report">
+                Tax ID: <t t-out="env['account.tax.unit'].browse(options.get('tax_unit')).vat"/>
+            </t>
+        </xpath>
+
+    </template>
+</odoo>

@@ -1,0 +1,23 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_argus_price,argus.price,model_argus_price,,1,1,1,1
+access_argus_price_wizard,argus.price.wizard,model_argus_price_wizard,,1,1,1,1
+access_argus_metadata_code,argus.metadata.code,model_argus_metadata_code,,1,1,1,1
+access_argus_metadata_unit,argus.metadata.unit,model_argus_metadata_unit,,1,1,1,1
+access_argus_metadata_category,argus.metadata.category,model_argus_metadata_category,,1,1,1,1
+access_argus_metadata_pricetype,argus.metadata.pricetype,model_argus_metadata_pricetype,,1,1,1,1
+access_argus_price_category,argus.price.category,model_argus_price_category,,1,1,1,1
+access_argus_code_category,argus.code.category,model_argus_code_category,,1,1,1,1
+access_argus_metadata_wizard,argus.metadata.wizard,model_argus_metadata_wizard,,1,1,1,1
+access_api_config,api.config,model_api_config,,1,1,1,1
+access_argus_metadata,argus.metadata,model_argus_metadata,,1,1,1,1
+access_argus_metadata_quote,argus.metadata.quote,model_argus_metadata_quote,,1,1,1,1
+access_api_news_user,access_api_news_user,model_api_news,,1,1,1,1
+access_argus_delivery_mode_user,access_argus_delivery_mode_user,model_argus_delivery_mode,base.group_user,1,0,0,0
+access_argus_delivery_mode_user,access_argus_delivery_mode_user,model_argus_delivery_mode,base.group_user,1,1,1,1
+access_argus_price_hist,argus.price,model_argus_price,,1,0,0,0
+access_argus_region,argus.region,model_argus_region,base.group_user,1,1,1,1
+access_argus_region_line,argus.region.line,model_argus_region_line,base.group_user,1,1,1,1
+access_argus_product_category_user,argus.product.category user,model_argus_product_category,base.group_user,1,1,1,0
+access_argus_product_subcategory_user,argus.product.subcategory user,model_argus_product_subcategory,base.group_user,1,1,1,0
+argus_region_master_access,argus.region_master,model_argus_region_master,base.group_user,1,1,1,1
+
